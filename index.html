@@ -122,10 +122,14 @@
         .invoice-wrapper { width: 794px; min-width: 794px; background: white; margin: 0; box-shadow: 0 15px 35px rgba(0,0,0,0.15); box-sizing: border-box; flex-shrink: 0; }
         .page-a4 { width: 794px; height: 1123px; padding: var(--page-padding); box-sizing: border-box; display: flex; flex-direction: column; background-color: white; position: relative; transition: padding 0.2s ease; overflow: hidden; }
 
-        #invoiceTableBody tr { height: var(--row-height); }
-        #invoiceTableBody td { padding-top: 0.5px; padding-bottom: 0.5px; line-height: 1.15; font-size: var(--table-font-size); vertical-align: middle; }
-        #invoiceTableBody input { line-height: 1.15; padding: 0; margin: 0; height: var(--input-height); font-size: var(--table-font-size); }
-        #invoiceTableBody textarea { line-height: 1.15; padding: 1px 0; margin: 0; min-height: var(--input-height); font-size: var(--table-font-size); display: block; }
+        #invoiceTableBody tr,
+        .invoice-items-tbody tr { height: var(--row-height); }
+        #invoiceTableBody td,
+        .invoice-items-tbody td { padding-top: 0.5px; padding-bottom: 0.5px; line-height: 1.15; font-size: var(--table-font-size); vertical-align: middle; }
+        #invoiceTableBody input,
+        .invoice-items-tbody input { line-height: 1.15; padding: 0; margin: 0; height: var(--input-height); font-size: var(--table-font-size); }
+        #invoiceTableBody textarea,
+        .invoice-items-tbody textarea { line-height: 1.15; padding: 1px 0; margin: 0; min-height: var(--input-height); font-size: var(--table-font-size); display: block; }
 
         input, textarea, select { background: transparent; outline: none; }
         textarea { resize: none; overflow: hidden; }
@@ -427,12 +431,6 @@
             border-bottom: 1.5px solid #334155 !important;
             padding-top: 2px !important;
             padding-bottom: 2px !important;
-        }
-        .page-number-badge {
-            font-size: 8px;
-            font-weight: 800;
-            color: #334155;
-            letter-spacing: 0.04em;
         }
         /* ================= محرر البطاقات اللمسي للهاتف (< 768px) ================= */
         #mobileCardEditor {
@@ -1165,7 +1163,7 @@
                                     <th class="no-print w-16 border border-gray-800"></th>
                                 </tr>
                             </thead>
-                            <tbody id="invoiceTableBody"></tbody>
+                            <tbody id="invoiceTableBody" class="invoice-items-tbody"></tbody>
                         </table>
                     </div>
 
@@ -6488,6 +6486,7 @@ ${companySettings.city || 'Tébessa - Algérie'}`;
             if (!container || !srcPage) return;
 
             const isBL = isNoPriceDoc();
+            const selectedRowCap = parseInt(document.getElementById('rowDensitySelect')?.value || '40', 10) || 40;
             const activeItems = invoiceItems.filter(it => (it.name && it.name.trim()) || (Number(it.qty) || 0) > 0 || (Number(it.price) || 0) > 0);
             const itemsToPaginate = activeItems.length ? activeItems : invoiceItems;
 
@@ -6556,10 +6555,11 @@ ${companySettings.city || 'Tébessa - Algérie'}`;
                 const prevReportHT = runningHT;
                 const topCarryH = isFirst ? 0 : carryRowH;
 
+                const remainingCount = itemsToPaginate.length - cursor;
                 const remainingRowsH = rowHeights.slice(cursor).reduce((s, h) => s + h, 0);
                 const maxBodyIfFinal = innerAvailH - hdrH - mTheadH - topCarryH - mBottomH;
 
-                if (remainingRowsH <= maxBodyIfFinal) {
+                if (remainingCount <= selectedRowCap && remainingRowsH <= maxBodyIfFinal) {
                     const sliceItems = itemsToPaginate.slice(cursor);
                     const sliceSum = sliceItems.reduce((s, it) => s + ((Number(it.qty) || 0) * (Number(it.price) || 0)), 0);
                     runningHT += sliceSum;
@@ -6577,7 +6577,7 @@ ${companySettings.city || 'Tébessa - Algérie'}`;
                     const maxBodyWithCarry = innerAvailH - hdrH - mTheadH - topCarryH - carryRowH - mFooterOnlyH;
                     let usedH = 0;
                     let endCursor = cursor;
-                    while (endCursor < itemsToPaginate.length) {
+                    while (endCursor < itemsToPaginate.length && (endCursor - cursor) < selectedRowCap) {
                         const rh = rowHeights[endCursor];
                         if (usedH + rh > maxBodyWithCarry && endCursor > cursor) break;
                         usedH += rh;
@@ -6638,7 +6638,7 @@ ${companySettings.city || 'Tébessa - Algérie'}`;
                             <div class="font-black text-gray-900 uppercase text-xs tracking-wider">${escapeHtml(docTitleText)} — N° ${escapeHtml(docNumText)}</div>
                             <div class="text-[8.5px] font-bold text-gray-600">Date : ${escapeHtml(docDateText)}${clientNameText ? ' | Client : ' + escapeHtml(clientNameText) : ''}</div>
                         </div>
-                        <div class="text-right font-black text-[9px] text-red-600 uppercase">Suite — Page ${pageNum}/${totalPages}</div>
+                        <div class="text-right font-black text-[9px] text-red-600 uppercase">Suite</div>
                     `;
                     inner.insertBefore(contHeader, pTableWrapper);
                 }
@@ -6665,14 +6665,6 @@ ${companySettings.city || 'Tébessa - Algérie'}`;
                     });
                 }
 
-                if (pBottomWrapper && pBottomWrapper.lastElementChild) {
-                    const foot = pBottomWrapper.lastElementChild;
-                    const badge = document.createElement('div');
-                    badge.className = 'page-number-badge text-right font-black text-gray-800';
-                    badge.textContent = `Page ${pageNum} / ${totalPages}`;
-                    foot.appendChild(badge);
-                }
-
                 container.appendChild(pageEl);
             });
         }
@@ -6692,6 +6684,7 @@ ${companySettings.city || 'Tébessa - Algérie'}`;
             if (document.activeElement && typeof document.activeElement.blur === 'function') {
                 document.activeElement.blur();
             }
+            updateRowDensity(false);
             const wasCardsMode = document.body.classList.contains('mobile-cards-mode');
             document.body.classList.remove('mobile-cards-mode');
 
@@ -6800,6 +6793,12 @@ ${companySettings.city || 'Tébessa - Algérie'}`;
                             clonedDoc.body.style.padding = '0';
                             clonedDoc.body.style.background = '#ffffff';
 
+                            const rootCS = window.getComputedStyle(document.documentElement);
+                            ['--page-padding', '--row-height', '--table-font-size', '--input-height'].forEach(v => {
+                                const val = rootCS.getPropertyValue(v);
+                                if (val) clonedDoc.documentElement.style.setProperty(v, val);
+                            });
+
                             clonedDoc.querySelectorAll('.no-print').forEach(el => {
                                 el.style.display = 'none';
                             });
@@ -6836,7 +6835,7 @@ ${companySettings.city || 'Tébessa - Algérie'}`;
                             });
 
                             // 2. تصحيح إزاحة خط الأساس في html2canvas داخل خلايا المبالغ دون تغيير ارتفاع الصفوف
-                            clonedDoc.querySelectorAll('#invoiceTableBody td.item-total').forEach(td => {
+                            clonedDoc.querySelectorAll('.invoice-items-tbody td.item-total').forEach(td => {
                                 const txt = td.textContent;
                                 td.innerHTML = '';
                                 const sp = clonedDoc.createElement('span');
