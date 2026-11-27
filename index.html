@@ -33,22 +33,54 @@
         @media print {
             @page { size: A4 portrait; margin: 0; }
             * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; color-adjust: exact !important; }
-            html, body { background: white !important; margin: 0 !important; padding: 0 !important; width: 210mm !important; height: auto !important; }
+            html, body {
+                display: block !important;
+                background: white !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                width: 210mm !important;
+                height: auto !important;
+                overflow: visible !important;
+            }
             .no-print { display: none !important; }
-            .wrapper-scroll { overflow: visible !important; padding: 0 !important; width: 100% !important; display: block !important; }
-            #invoice-scale-box { width: 210mm !important; height: auto !important; margin: 0 !important; overflow: visible !important; }
-            .invoice-wrapper { width: 210mm !important; max-width: 210mm !important; box-shadow: none !important; margin: 0 !important; border: none !important; }
-            #invoice-container { box-shadow: none !important; margin: 0 !important; width: 210mm !important; }
+            .wrapper-scroll, #invoiceScrollWrapper {
+                display: block !important;
+                overflow: visible !important;
+                padding: 0 !important;
+                margin: 0 !important;
+                width: 210mm !important;
+            }
+            #invoice-scale-box {
+                display: block !important;
+                width: 210mm !important;
+                height: auto !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                overflow: visible !important;
+                transform: none !important;
+            }
+            .invoice-wrapper, #invoice-container {
+                display: block !important;
+                width: 210mm !important;
+                max-width: 210mm !important;
+                box-shadow: none !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                border: none !important;
+                transform: none !important;
+            }
 
             .page-a4 {
                 width: 210mm !important;
-                min-height: 296mm !important;
+                height: 296.5mm !important;
+                min-height: 296.5mm !important;
                 padding: var(--page-padding) !important;
                 box-sizing: border-box !important;
                 page-break-after: always !important;
                 break-after: always !important;
                 position: relative !important;
-                overflow: visible !important;
+                overflow: hidden !important;
+                background: white !important;
             }
             .page-a4:last-child { page-break-after: avoid !important; break-after: avoid !important; }
             input, textarea, select { border: none !important; background: transparent !important; resize: none !important; -webkit-appearance: none !important; appearance: none !important; box-shadow: none !important; }
@@ -406,7 +438,7 @@
         }
     </style>
 </head>
-<body class="bg-gray-200 py-3 font-sans text-gray-900 flex flex-col items-center" onload="initApp()">
+<body class="bg-gray-200 py-3 font-sans text-gray-900 flex flex-col items-center">
 
     <input type="file" id="backupFileInput" accept=".json" class="hidden" onchange="handleImport(event)">
     <datalist id="unitDatalist">
@@ -5353,8 +5385,8 @@ ${companySettings.city || 'Tébessa - Algérie'}`;
             if (drop) drop.classList.add('hidden');
         }
 
-        function addInvoiceItem(name = '', qty = 1, price = 0, purchasePrice = 0, unit = 'U') {
-            invoiceItems.push({ id: Date.now() + Math.random(), name, unit, qty, price, purchasePrice });
+        function addInvoiceItem(name = '', qty = 1, price = 0, purchasePrice = 0, unit = 'U', sn = '') {
+            invoiceItems.push({ id: Date.now() + Math.random(), name, unit, sn, qty, price, purchasePrice });
             renderInvoiceTable();
             saveDraft();
         }
@@ -6223,7 +6255,7 @@ ${companySettings.city || 'Tébessa - Algérie'}`;
         function addCatalogItemToInvoiceById(catId) {
             const c = catalogItems.find(x => x.id === catId);
             if (!c) return;
-            addInvoiceItem(c.name, 1, c.price, c.purchasePrice || 0, 'U');
+            addInvoiceItem(c.name, 1, c.price, c.purchasePrice || 0, 'U', '');
             toggleCatalog(false);
         }
 
@@ -6457,19 +6489,22 @@ ${companySettings.city || 'Tébessa - Algérie'}`;
             const padV = (parseFloat(csPage.paddingTop) || 0) + (parseFloat(csPage.paddingBottom) || 0);
             const innerAvailH = PAGE_H - padV - 6;
 
+            const mInner = measurePage.querySelector('[data-orig-id="pageA4Inner"]') || measurePage.lastElementChild;
             const mTable = mTbody.closest('table');
             const mTheadH = mTable && mTable.querySelector('thead') ? mTable.querySelector('thead').offsetHeight : 22;
-            const mBottomH = measurePage.firstElementChild.lastElementChild.offsetHeight || 220;
-            const mFooterOnlyH = measurePage.firstElementChild.lastElementChild.lastElementChild
-                ? measurePage.firstElementChild.lastElementChild.lastElementChild.offsetHeight + 10
+            const mBottomH = (mInner && mInner.lastElementChild) ? mInner.lastElementChild.offsetHeight : 220;
+            const mFooterOnlyH = (mInner && mInner.lastElementChild && mInner.lastElementChild.lastElementChild)
+                ? mInner.lastElementChild.lastElementChild.offsetHeight + 10
                 : 55;
 
             let firstHeaderH = 0;
-            Array.from(measurePage.firstElementChild.children).forEach(ch => {
-                if (ch !== measurePage.firstElementChild.lastElementChild && !ch.querySelector('table')) {
-                    firstHeaderH += ch.offsetHeight + 4;
-                }
-            });
+            if (mInner) {
+                Array.from(mInner.children).forEach(ch => {
+                    if (ch !== mInner.lastElementChild && !ch.querySelector('table')) {
+                        firstHeaderH += ch.offsetHeight + 4;
+                    }
+                });
+            }
 
             const rowHeights = Array.from(mTbody.querySelectorAll('tr')).map(tr => Math.max(14, tr.offsetHeight));
 
@@ -6551,12 +6586,12 @@ ${companySettings.city || 'Tébessa - Algérie'}`;
                 pageEl.style.height = '1123px';
                 pageEl.style.overflow = 'hidden';
 
-                const inner = pageEl.firstElementChild;
+                const inner = pageEl.querySelector('[data-orig-id="pageA4Inner"]') || pageEl.lastElementChild;
                 const children = Array.from(inner.children);
                 const pTableWrapper = children.find(el => el.querySelector('table'));
                 const pBottomWrapper = children[children.length - 1];
 
-                if (!plan.isFirst) {
+                if (!plan.isFirst && pTableWrapper) {
                     children.forEach(ch => {
                         if (ch !== pTableWrapper && ch !== pBottomWrapper) {
                             ch.remove();
@@ -6577,7 +6612,7 @@ ${companySettings.city || 'Tébessa - Algérie'}`;
                     inner.insertBefore(contHeader, pTableWrapper);
                 }
 
-                const tbody = pTableWrapper.querySelector('#invoiceTableBody');
+                const tbody = pTableWrapper ? pTableWrapper.querySelector('#invoiceTableBody') : pageEl.querySelector('#invoiceTableBody');
                 if (tbody) {
                     tbody.removeAttribute('id');
                     let rowsHtml = '';
@@ -6626,16 +6661,31 @@ ${companySettings.city || 'Tébessa - Algérie'}`;
             if (document.activeElement && typeof document.activeElement.blur === 'function') {
                 document.activeElement.blur();
             }
+            const wasCardsMode = document.body.classList.contains('mobile-cards-mode');
+            document.body.classList.remove('mobile-cards-mode');
+            applyMobileViewportScale(true);
+
             generateQR();
             buildPaginatedPrintView();
+
+            let restored = false;
+            const cleanupPrint = () => {
+                if (restored) return;
+                restored = true;
+                restoreSinglePageEditor();
+                if (wasCardsMode && window.innerWidth < 768) {
+                    document.body.classList.add('mobile-cards-mode');
+                }
+                applyMobileViewportScale(false);
+            };
+
+            window.addEventListener('afterprint', cleanupPrint, { once: true });
+
             setTimeout(() => {
                 window.print();
-            }, 60);
+                setTimeout(cleanupPrint, 1200);
+            }, 80);
         }
-
-        window.addEventListener('afterprint', () => {
-            restoreSinglePageEditor();
-        });
 
         // ================= تصدير PDF عالي الدقة =================
         async function downloadPDF() {
@@ -6646,6 +6696,8 @@ ${companySettings.city || 'Tébessa - Algérie'}`;
             if (document.activeElement && typeof document.activeElement.blur === 'function') {
                 document.activeElement.blur();
             }
+            const wasCardsMode = document.body.classList.contains('mobile-cards-mode');
+            document.body.classList.remove('mobile-cards-mode');
             generateQR();
 
             const { jsPDF } = window.jspdf;
@@ -6673,7 +6725,7 @@ ${companySettings.city || 'Tébessa - Algérie'}`;
                     const canvas = await html2canvas(pages[i], {
                         scale: 2.5,
                         useCORS: true,
-                        allowTaint: true,
+                        allowTaint: false,
                         backgroundColor: '#ffffff',
                         width: 794,
                         height: 1123,
@@ -6681,10 +6733,17 @@ ${companySettings.city || 'Tébessa - Algérie'}`;
                         scrollX: 0,
                         scrollY: 0,
                         onclone: (clonedDoc) => {
-                            // 1. إخفاء العناصر غير المخصصة للطباعة وإزالة الظلال
+                            // 1. إظهار حاوية A4 وإخفاء العناصر غير المخصصة للطباعة وإزالة الظلال
+                            clonedDoc.body.classList.remove('mobile-cards-mode');
                             clonedDoc.querySelectorAll('.no-print').forEach(el => {
                                 el.style.display = 'none';
                             });
+
+                            const clonedScroll = clonedDoc.getElementById('invoiceScrollWrapper');
+                            if (clonedScroll) {
+                                clonedScroll.style.display = 'block';
+                                clonedScroll.style.overflow = 'visible';
+                            }
 
                             const clonedScaleBox = clonedDoc.getElementById('invoice-scale-box');
                             if (clonedScaleBox) {
@@ -6820,6 +6879,9 @@ ${companySettings.city || 'Tébessa - Algérie'}`;
                 alert('حدث خطأ أثناء إنشاء ملف PDF!');
             } finally {
                 restoreSinglePageEditor();
+                if (wasCardsMode && window.innerWidth < 768) {
+                    document.body.classList.add('mobile-cards-mode');
+                }
                 applyMobileViewportScale(false);
             }
         }
@@ -6837,15 +6899,15 @@ ${companySettings.city || 'Tébessa - Algérie'}`;
             if (!wrapper || !scaleBox || !scrollBox) return;
 
             const vw = window.innerWidth;
-            if (forceReset || vw >= 820 || !mobileFitEnabled) {
+            if (forceReset || vw >= 768 || !mobileFitEnabled) {
                 wrapper.style.transform = '';
                 wrapper.style.transformOrigin = '';
                 wrapper.style.marginBottom = '';
                 scaleBox.style.width = '794px';
                 scaleBox.style.height = 'auto';
-                scaleBox.style.margin = vw >= 820 ? '0 auto' : '0';
+                scaleBox.style.margin = vw >= 768 ? '0 auto' : '0';
                 scrollBox.style.overflowX = 'auto';
-                scrollBox.style.justifyContent = vw >= 820 ? 'center' : 'flex-start';
+                scrollBox.style.justifyContent = vw >= 768 ? 'center' : 'flex-start';
                 return;
             }
 
@@ -7021,8 +7083,11 @@ ${companySettings.city || 'Tébessa - Algérie'}`;
             if (banner) banner.classList.add('hidden');
         }
 
-        window.addEventListener('resize', () => applyMobileViewportScale(false));
-        window.addEventListener('load', () => {
+        let appBootstrapped = false;
+        function bootstrapApplication() {
+            if (appBootstrapped) return;
+            appBootstrapped = true;
+            initApp();
             applyMobileViewportScale(false);
             const invContainerEl = document.getElementById('invoice-container');
             if (invContainerEl && 'ResizeObserver' in window) {
@@ -7031,7 +7096,12 @@ ${companySettings.city || 'Tébessa - Algérie'}`;
             if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.protocol === 'http:')) {
                 navigator.serviceWorker.register('./sw.js').catch(() => {});
             }
-        });
+            setTimeout(() => checkLowStockAlerts(3), 150);
+        }
+
+        window.addEventListener('resize', () => applyMobileViewportScale(false));
+        window.addEventListener('DOMContentLoaded', bootstrapApplication);
+        window.addEventListener('load', bootstrapApplication);
 
         // ================= المرحلة 1: واتساب الذكي + تنبيه المخزون المنخفض + S/N =================
         function updateItemText(id, field, val) {
@@ -7121,9 +7191,7 @@ ${companySettings.city || 'Tébessa - Algérie'}`;
                 </div>`;
         }
 
-        window.addEventListener('DOMContentLoaded', () => {
-            setTimeout(() => checkLowStockAlerts(3), 150);
-        });
+
 
         // ================= المرحلة 3 (الجزء 1): محرر البطاقات وسلسلة التحويلات ومنع الخصم المزدوج =================
         let mobileEditorMode = window.innerWidth < 768 ? 'cards' : 'a4';
