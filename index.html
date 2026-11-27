@@ -31,60 +31,91 @@
         }
 
         @media print {
-            @page { size: A4 portrait; margin: 0; }
-            * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; color-adjust: exact !important; }
+            @page {
+                size: A4 portrait;
+                margin: 0 !important;
+            }
+            * {
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+                color-adjust: exact !important;
+                box-sizing: border-box !important;
+            }
             html, body {
                 display: block !important;
-                background: white !important;
+                background: #ffffff !important;
                 margin: 0 !important;
                 padding: 0 !important;
                 width: 210mm !important;
                 height: auto !important;
                 overflow: visible !important;
             }
-            .no-print { display: none !important; }
-            .wrapper-scroll, #invoiceScrollWrapper {
+            .no-print,
+            #mobileBottomNav,
+            #mobileTopHeader,
+            #mobileMoreDrawer,
+            #mobilePdfShareToast,
+            #pwaInstallBanner,
+            #mobileCardEditor,
+            #mobileViewModeBar,
+            #mobileReadableTotalsBar,
+            #lowStockBanner {
+                display: none !important;
+            }
+            .wrapper-scroll,
+            #invoiceScrollWrapper {
                 display: block !important;
                 overflow: visible !important;
                 padding: 0 !important;
                 margin: 0 !important;
                 width: 210mm !important;
             }
-            #invoice-scale-box {
+            #invoice-scale-box,
+            .invoice-wrapper,
+            #invoice-container {
                 display: block !important;
                 width: 210mm !important;
-                height: auto !important;
-                margin: 0 !important;
-                padding: 0 !important;
-                overflow: visible !important;
-                transform: none !important;
-            }
-            .invoice-wrapper, #invoice-container {
-                display: block !important;
-                width: 210mm !important;
+                min-width: 210mm !important;
                 max-width: 210mm !important;
+                height: auto !important;
                 box-shadow: none !important;
                 margin: 0 !important;
                 padding: 0 !important;
                 border: none !important;
                 transform: none !important;
+                zoom: 1 !important;
             }
-
             .page-a4 {
                 width: 210mm !important;
-                height: 296.5mm !important;
-                min-height: 296.5mm !important;
+                height: 297mm !important;
+                min-height: 297mm !important;
+                max-height: 297mm !important;
                 padding: var(--page-padding) !important;
-                box-sizing: border-box !important;
+                margin: 0 !important;
                 page-break-after: always !important;
                 break-after: always !important;
+                page-break-inside: avoid !important;
+                break-inside: avoid !important;
                 position: relative !important;
                 overflow: hidden !important;
-                background: white !important;
+                background: #ffffff !important;
             }
-            .page-a4:last-child { page-break-after: avoid !important; break-after: avoid !important; }
-            input, textarea, select { border: none !important; background: transparent !important; resize: none !important; -webkit-appearance: none !important; appearance: none !important; box-shadow: none !important; }
-            .watermark-bg { opacity: 0.05 !important; }
+            .page-a4:last-child {
+                page-break-after: avoid !important;
+                break-after: avoid !important;
+            }
+            input, textarea, select {
+                border: none !important;
+                background: transparent !important;
+                resize: none !important;
+                -webkit-appearance: none !important;
+                appearance: none !important;
+                box-shadow: none !important;
+                overflow: visible !important;
+            }
+            .watermark-bg {
+                opacity: 0.04 !important;
+            }
         }
 
         #invoice-scale-box { position: relative; margin: 0 auto; flex-shrink: 0; transition: width 0.15s ease, height 0.15s ease; }
@@ -6657,34 +6688,70 @@ ${companySettings.city || 'Tébessa - Algérie'}`;
             }
         }
 
-        function triggerPrintDocument() {
+        function prepareDocumentForOutput() {
             if (document.activeElement && typeof document.activeElement.blur === 'function') {
                 document.activeElement.blur();
             }
             const wasCardsMode = document.body.classList.contains('mobile-cards-mode');
             document.body.classList.remove('mobile-cards-mode');
-            applyMobileViewportScale(true);
 
+            const scrollWrapper = document.getElementById('invoiceScrollWrapper');
+            if (scrollWrapper) scrollWrapper.style.display = 'flex';
+
+            applyMobileViewportScale(true);
             generateQR();
+
+            // إعادة ضبط ارتفاعات جميع حقول textarea بعد إظهار جدول A4 وقبل تقسيم الصفحات
+            document.querySelectorAll('#invoice-container textarea').forEach(ta => {
+                if (typeof autoResizeTextarea === 'function') {
+                    autoResizeTextarea(ta);
+                }
+            });
+
             buildPaginatedPrintView();
+            return wasCardsMode;
+        }
+
+        function restoreDocumentAfterOutput(wasCardsMode) {
+            restoreSinglePageEditor();
+            const scrollWrapper = document.getElementById('invoiceScrollWrapper');
+            if (scrollWrapper) scrollWrapper.style.display = '';
+
+            if (wasCardsMode && window.innerWidth < 768) {
+                document.body.classList.add('mobile-cards-mode');
+            }
+            applyMobileViewportScale(false);
+        }
+
+        function triggerPrintDocument() {
+            const wasCardsMode = prepareDocumentForOutput();
 
             let restored = false;
             const cleanupPrint = () => {
                 if (restored) return;
                 restored = true;
-                restoreSinglePageEditor();
-                if (wasCardsMode && window.innerWidth < 768) {
-                    document.body.classList.add('mobile-cards-mode');
-                }
-                applyMobileViewportScale(false);
+                restoreDocumentAfterOutput(wasCardsMode);
             };
 
             window.addEventListener('afterprint', cleanupPrint, { once: true });
 
-            setTimeout(() => {
-                window.print();
-                setTimeout(cleanupPrint, 1200);
-            }, 80);
+            // مراقبة انتهاء وضع الطباعة في المتصفحات التي لا تطلق afterprint بشكل موثوق
+            const mediaQueryList = window.matchMedia('print');
+            const onMediaChange = (mql) => {
+                if (!mql.matches) {
+                    mediaQueryList.removeEventListener('change', onMediaChange);
+                    cleanupPrint();
+                }
+            };
+            if (mediaQueryList && mediaQueryList.addEventListener) {
+                mediaQueryList.addEventListener('change', onMediaChange);
+            }
+
+            requestAnimationFrame(() => {
+                setTimeout(() => {
+                    window.print();
+                }, 60);
+            });
         }
 
         // ================= تصدير PDF عالي الدقة =================
@@ -6693,13 +6760,8 @@ ${companySettings.city || 'Tébessa - Algérie'}`;
                 alert('مكتبة إنشاء PDF غير محمّلة بسبب عدم توفر الاتصال بالإنترنت. يمكنك استخدام زر الطباعة (Print) ثم اختيار حفظ كـ PDF.');
                 return;
             }
-            if (document.activeElement && typeof document.activeElement.blur === 'function') {
-                document.activeElement.blur();
-            }
-            const wasCardsMode = document.body.classList.contains('mobile-cards-mode');
-            document.body.classList.remove('mobile-cards-mode');
-            generateQR();
 
+            const wasCardsMode = prepareDocumentForOutput();
             const { jsPDF } = window.jspdf;
             const invNum = document.getElementById('invoiceNum').value || 'Document';
             const labelMap = {
@@ -6714,8 +6776,6 @@ ${companySettings.city || 'Tébessa - Algérie'}`;
             const container = document.getElementById('invoice-container');
 
             window.scrollTo(0, 0);
-            applyMobileViewportScale(true);
-            buildPaginatedPrintView();
             const pages = container.querySelectorAll('.page-a4:not(.paginated-source-hidden)');
 
             try {
@@ -6730,11 +6790,16 @@ ${companySettings.city || 'Tébessa - Algérie'}`;
                         width: 794,
                         height: 1123,
                         windowWidth: 794,
+                        windowHeight: 1123,
                         scrollX: 0,
                         scrollY: 0,
                         onclone: (clonedDoc) => {
-                            // 1. إظهار حاوية A4 وإخفاء العناصر غير المخصصة للطباعة وإزالة الظلال
-                            clonedDoc.body.classList.remove('mobile-cards-mode');
+                            // 1. إظهار حاوية A4 وإخفاء العناصر غير المخصصة للطباعة وإزالة الظلال دون تغيير أبعاد الجدول
+                            clonedDoc.body.classList.remove('mobile-cards-mode', 'admin-dark');
+                            clonedDoc.body.style.margin = '0';
+                            clonedDoc.body.style.padding = '0';
+                            clonedDoc.body.style.background = '#ffffff';
+
                             clonedDoc.querySelectorAll('.no-print').forEach(el => {
                                 el.style.display = 'none';
                             });
@@ -6742,6 +6807,8 @@ ${companySettings.city || 'Tébessa - Algérie'}`;
                             const clonedScroll = clonedDoc.getElementById('invoiceScrollWrapper');
                             if (clonedScroll) {
                                 clonedScroll.style.display = 'block';
+                                clonedScroll.style.padding = '0';
+                                clonedScroll.style.margin = '0';
                                 clonedScroll.style.overflow = 'visible';
                             }
 
@@ -6750,58 +6817,55 @@ ${companySettings.city || 'Tébessa - Algérie'}`;
                                 clonedScaleBox.style.width = '794px';
                                 clonedScaleBox.style.height = 'auto';
                                 clonedScaleBox.style.margin = '0';
-                                clonedScaleBox.style.overflow = 'visible';
+                                clonedScaleBox.style.transform = 'none';
                             }
+
                             const clonedWrapper = clonedDoc.getElementById('invoice-container');
                             if (clonedWrapper) {
+                                clonedWrapper.style.width = '794px';
                                 clonedWrapper.style.boxShadow = 'none';
                                 clonedWrapper.style.transform = 'none';
-                                clonedWrapper.style.marginBottom = '0';
+                                clonedWrapper.style.margin = '0';
                             }
 
                             clonedDoc.querySelectorAll('.page-a4').forEach(pg => {
-                                pg.style.overflow = 'visible';
+                                pg.style.width = '794px';
+                                pg.style.height = '1123px';
+                                pg.style.margin = '0';
+                                pg.style.overflow = 'hidden';
                             });
 
-                            // 2. تصحيح إزاحة خط الأساس في html2canvas داخل خلايا الجدول
-                            clonedDoc.querySelectorAll('#invoiceTableBody tr').forEach(tr => {
-                                tr.style.height = 'auto';
-                            });
-                            clonedDoc.querySelectorAll('#invoiceTableBody td').forEach(td => {
-                                td.style.paddingTop = '1.5px';
-                                td.style.paddingBottom = '4.5px';
-                                td.style.lineHeight = '1.25';
-                                td.style.verticalAlign = 'middle';
-                                td.style.overflow = 'visible';
-                            });
+                            // 2. تصحيح إزاحة خط الأساس في html2canvas داخل خلايا المبالغ دون تغيير ارتفاع الصفوف
                             clonedDoc.querySelectorAll('#invoiceTableBody td.item-total').forEach(td => {
                                 const txt = td.textContent;
                                 td.innerHTML = '';
                                 const sp = clonedDoc.createElement('span');
                                 sp.textContent = txt;
                                 sp.style.display = 'inline-block';
-                                sp.style.transform = 'translateY(-2.5px)';
+                                sp.style.transform = 'translateY(-1.5px)';
                                 td.appendChild(sp);
                             });
 
                             // 3. رفع النصوص الثابتة داخل الأسطر المزودة بحد سفلي لمنع تلامسها مع الخط
                             clonedDoc.querySelectorAll('#header-p1 span, #sectionOrderRef span, #sectionWords span').forEach(sp => {
                                 sp.style.display = 'inline-block';
-                                sp.style.transform = 'translateY(-2px)';
+                                sp.style.transform = 'translateY(-1.5px)';
                             });
 
-                            // 4. تحويل جميع حقول input و textarea و select إلى حاويات نصية مرفوعة فوق السطر
+                            // 4. استبدال حقول input و textarea و select بعناصر نصية مطابقة للأبعاد تماماً
                             const fields = clonedDoc.querySelectorAll(
                                 '.page-a4 input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]), .page-a4 textarea, .page-a4 select'
                             );
                             fields.forEach(field => {
                                 const cs = clonedDoc.defaultView.getComputedStyle(field);
+                                if (cs.display === 'none' || cs.visibility === 'hidden') return;
+
                                 const wrapper = clonedDoc.createElement('div');
                                 const inner = clonedDoc.createElement('span');
 
                                 let textVal = '';
                                 if (field.tagName === 'SELECT') {
-                                    textVal = field.options[field.selectedIndex]?.text || '';
+                                    textVal = field.options[field.selectedIndex]?.text || field.value || '';
                                 } else {
                                     textVal = field.value || '';
                                 }
@@ -6819,10 +6883,12 @@ ${companySettings.city || 'Tébessa - Algérie'}`;
                                 wrapper.style.width = field.tagName === 'TEXTAREA' ? '100%' : cs.width;
                                 wrapper.style.flex = cs.flex;
                                 wrapper.style.minWidth = '0';
-                                wrapper.style.height = 'auto';
+                                wrapper.style.height = field.tagName === 'TEXTAREA' ? 'auto' : cs.height;
                                 wrapper.style.minHeight = cs.height;
-                                wrapper.style.paddingTop = '0px';
-                                wrapper.style.paddingBottom = '4px';
+                                wrapper.style.paddingTop = cs.paddingTop;
+                                wrapper.style.paddingBottom = cs.paddingBottom;
+                                wrapper.style.paddingLeft = cs.paddingLeft;
+                                wrapper.style.paddingRight = cs.paddingRight;
                                 wrapper.style.margin = cs.margin;
                                 wrapper.style.boxSizing = 'border-box';
                                 wrapper.style.background = 'transparent';
@@ -6834,8 +6900,8 @@ ${companySettings.city || 'Tébessa - Algérie'}`;
 
                                 inner.style.display = 'block';
                                 inner.style.width = '100%';
-                                inner.style.lineHeight = '1.2';
-                                inner.style.transform = 'translateY(-2.5px)';
+                                inner.style.lineHeight = cs.lineHeight;
+                                inner.style.transform = 'translateY(-1.5px)';
                                 inner.style.whiteSpace = field.tagName === 'TEXTAREA' ? 'pre-wrap' : 'nowrap';
                                 inner.style.wordBreak = 'break-word';
 
@@ -6856,9 +6922,9 @@ ${companySettings.city || 'Tébessa - Algérie'}`;
                             }
                         }
                     });
-                    const imgData = canvas.toDataURL('image/jpeg', 0.96);
-                    if (i > 0) pdf.addPage();
-                    pdf.addImage(imgData, 'JPEG', 0, 0, 210, 297, undefined, 'FAST');
+                    const imgData = canvas.toDataURL('image/png');
+                    if (i > 0) pdf.addPage('a4', 'portrait');
+                    pdf.addImage(imgData, 'PNG', 0, 0, 210, 297, undefined, 'FAST');
                 }
                 lastGeneratedPdfBlob = pdf.output('blob');
                 lastGeneratedPdfName = fileName;
@@ -6878,14 +6944,10 @@ ${companySettings.city || 'Tébessa - Algérie'}`;
                 console.error(err);
                 alert('حدث خطأ أثناء إنشاء ملف PDF!');
             } finally {
-                restoreSinglePageEditor();
-                if (wasCardsMode && window.innerWidth < 768) {
-                    document.body.classList.add('mobile-cards-mode');
-                }
-                applyMobileViewportScale(false);
+                restoreDocumentAfterOutput(wasCardsMode);
             }
         }
-    
+
         // ================= منطق تطبيق الهاتف والعمل بدون إنترنت (Mobile App & PWA) =================
         let mobileFitEnabled = true;
         let deferredInstallPrompt = null;
