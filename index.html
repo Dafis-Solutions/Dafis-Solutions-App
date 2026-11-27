@@ -205,11 +205,39 @@
         body.admin-dark #debtsModal > div,
         body.admin-dark #payrollModal > div,
         body.admin-dark #debtorsModal > div,
+        body.admin-dark #expensesModal > div,
         body.admin-dark #settingsModal > div,
         body.admin-dark #emailModal > div {
             background-color: #0f172a !important;
             color: #f1f5f9 !important;
             border: 1px solid #1e293b;
+        }
+        body.admin-dark #expensesModal .bg-gray-100 {
+            background-color: #0b1120 !important;
+        }
+        body.admin-dark #expensesModal .bg-white,
+        body.admin-dark #expensesModal .bg-gray-50 {
+            background-color: #1e293b !important;
+            border-color: #334155 !important;
+            color: #f1f5f9 !important;
+        }
+        body.admin-dark #expensesModal .text-gray-900,
+        body.admin-dark #expensesModal .text-gray-800,
+        body.admin-dark #expensesModal .text-gray-700 {
+            color: #f1f5f9 !important;
+        }
+        body.admin-dark #expensesModal .text-gray-500 {
+            color: #94a3b8 !important;
+        }
+        body.admin-dark #expensesModal input,
+        body.admin-dark #expensesModal select {
+            background-color: #0f172a !important;
+            color: #f8fafc !important;
+            border-color: #334155 !important;
+        }
+        body.admin-dark #expensesModal td,
+        body.admin-dark #expensesModal th {
+            border-color: #334155 !important;
         }
         body.admin-dark #historyModal .bg-gray-100,
         body.admin-dark #reportsModal .bg-gray-100,
@@ -319,6 +347,63 @@
             color: #111827 !important;
         }
 
+
+        /* ================= المرحلة 1: تنسيقات التنبيهات و S/N و Retenue ================= */
+        .low-stock-chips { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+        .chip { padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 800; }
+        .chip-warn { background: #fef3c7; color: #92400e; border: 1px solid #f59e0b; }
+        .chip-danger { background: #fee2e2; color: #991b1b; border: 1px solid #ef4444; }
+        .item-sn-input { display: block; font-family: monospace; font-size: 7.5px; color: #475569; font-weight: 700; margin-top: 1px; }
+        body.hide-serial-inputs .item-sn-input { display: none !important; }
+        .paginated-source-hidden { display: none !important; }
+        .report-carry-row td {
+            background-color: #f1f5f9 !important;
+            color: #0f172a !important;
+            font-weight: 900 !important;
+            border-top: 1.5px solid #334155 !important;
+            border-bottom: 1.5px solid #334155 !important;
+            padding-top: 2px !important;
+            padding-bottom: 2px !important;
+        }
+        .page-number-badge {
+            font-size: 8px;
+            font-weight: 800;
+            color: #334155;
+            letter-spacing: 0.04em;
+        }
+        /* ================= محرر البطاقات اللمسي للهاتف (< 768px) ================= */
+        #mobileCardEditor {
+            display: none;
+        }
+        @media (max-width: 767px) {
+            body.mobile-cards-mode #mobileCardEditor {
+                display: flex;
+                flex-direction: column;
+            }
+            body.mobile-cards-mode #invoiceScrollWrapper {
+                display: none !important;
+            }
+        }
+        body.hide-serial-inputs .mob-sn-wrapper {
+            display: none !important;
+        }
+        body.admin-dark #mobileCardEditor .mob-item-card {
+            background-color: #1e293b !important;
+            border-color: #334155 !important;
+            color: #f1f5f9 !important;
+        }
+        body.admin-dark #mobileCardEditor input,
+        body.admin-dark #mobileCardEditor textarea {
+            background-color: #0f172a !important;
+            color: #f8fafc !important;
+            border-color: #334155 !important;
+        }
+        @media print {
+            #lowStockBanner, #mobileCardEditor, #mobileViewModeBar { display: none !important; }
+            .item-sn-input:placeholder-shown { display: none !important; }
+            body.hide-serial-inputs .item-sn-input { display: none !important; }
+            .paginated-source-hidden { display: none !important; }
+        }
     </style>
 </head>
 <body class="bg-gray-200 py-3 font-sans text-gray-900 flex flex-col items-center" onload="initApp()">
@@ -371,12 +456,13 @@
             </div>
         </div>
         <!-- تبويبات الوثائق للهاتف -->
-        <div class="grid grid-cols-5 gap-1 bg-gray-800 p-1 rounded-xl text-[10px]" dir="ltr">
+        <div class="grid grid-cols-6 gap-1 bg-gray-800 p-1 rounded-xl text-[9.5px]" dir="ltr">
             <button type="button" onclick="setDocType('facture')" id="mobTab_facture" class="py-1 rounded-lg font-black bg-red-600 text-white text-center cursor-pointer">Facture</button>
             <button type="button" onclick="setDocType('proforma')" id="mobTab_proforma" class="py-1 rounded-lg font-bold text-gray-300 text-center cursor-pointer">Proforma</button>
             <button type="button" onclick="setDocType('avoir')" id="mobTab_avoir" class="py-1 rounded-lg font-bold text-gray-300 text-center cursor-pointer">Avoir</button>
             <button type="button" onclick="setDocType('bl')" id="mobTab_bl" class="py-1 rounded-lg font-bold text-gray-300 text-center cursor-pointer">Bon Liv.</button>
             <button type="button" onclick="setDocType('attachement')" id="mobTab_attachement" class="py-1 rounded-lg font-bold text-gray-300 text-center cursor-pointer">Attach.</button>
+            <button type="button" onclick="setDocType('intervention')" id="mobTab_intervention" class="py-1 rounded-lg font-bold text-gray-300 text-center cursor-pointer">Interv.</button>
         </div>
         <!-- زر فتح شريط الخانات والضرائب المتقدم على الهاتف -->
         <button type="button" onclick="toggleDesktopToolbarOnMobile()" class="w-full bg-gray-800/90 hover:bg-gray-700 text-gray-200 py-1 rounded-lg text-[11px] font-bold flex items-center justify-center gap-1.5 border border-gray-700 cursor-pointer">
@@ -475,6 +561,14 @@
                     <i class="fas fa-file-invoice-dollar text-lg text-cyan-800"></i>
                     <span>المدينون</span>
                 </button>
+                <button type="button" onclick="toggleMobileMoreDrawer(false); toggleExpensesModal(true);" class="p-3 rounded-2xl bg-fuchsia-50 text-fuchsia-950 border border-fuchsia-200 flex flex-col items-center gap-1.5 cursor-pointer">
+                    <i class="fas fa-wallet text-lg text-fuchsia-700"></i>
+                    <span>المصاريف</span>
+                </button>
+                <button type="button" onclick="toggleMobileMoreDrawer(false); sendCurrentOrSavedDocViaWhatsApp();" class="p-3 rounded-2xl bg-emerald-50 text-emerald-900 border border-emerald-200 flex flex-col items-center gap-1.5 cursor-pointer">
+                    <i class="fab fa-whatsapp text-lg text-emerald-600"></i>
+                    <span>إرسال WhatsApp</span>
+                </button>
                 <button type="button" onclick="toggleMobileMoreDrawer(false); openEmailModal();" class="p-3 rounded-2xl bg-blue-50 text-blue-900 border border-blue-200 flex flex-col items-center gap-1.5 cursor-pointer">
                     <i class="fas fa-envelope text-lg text-blue-700"></i>
                     <span>إرسال Email</span>
@@ -545,6 +639,9 @@
                 <button onclick="toggleDebtorsModal(true)" class="flex items-center gap-1 bg-cyan-800 hover:bg-cyan-900 text-white px-2.5 py-1.5 rounded-lg font-bold shadow-sm text-xs cursor-pointer">
                     <i class="fas fa-file-invoice-dollar"></i> المدينون للشركة
                 </button>
+                <button onclick="toggleExpensesModal(true)" class="flex items-center gap-1 bg-fuchsia-800 hover:bg-fuchsia-900 text-white px-2.5 py-1.5 rounded-lg font-bold shadow-sm text-xs cursor-pointer">
+                    <i class="fas fa-wallet"></i> المصاريف التشغيلية
+                </button>
                 <button id="settingsBtn" style="display:none;" onclick="toggleSettingsModal(true)" class="flex items-center gap-1 bg-slate-700 hover:bg-slate-800 text-white px-2.5 py-1.5 rounded-lg font-bold shadow-sm text-xs cursor-pointer">
                     <i class="fas fa-cog"></i> الإعدادات
                 </button>
@@ -576,6 +673,9 @@
                     </button>
                     <button type="button" id="tabDoc_attachement" onclick="setDocType('attachement')" class="px-2.5 py-1 rounded-lg font-black text-xs transition-all cursor-pointer">
                         <i class="fas fa-paperclip mr-1"></i> Attachement
+                    </button>
+                    <button type="button" id="tabDoc_intervention" onclick="setDocType('intervention')" class="px-2.5 py-1 rounded-lg font-black text-xs transition-all cursor-pointer">
+                        <i class="fas fa-tools mr-1"></i> Intervention
                     </button>
                 </div>
                 <button type="button" id="btnAdminDarkMode" onclick="toggleAdminDarkMode()" class="flex items-center gap-1.5 bg-slate-800 hover:bg-slate-900 text-amber-300 px-2.5 py-1.5 rounded-xl font-bold shadow-sm text-xs cursor-pointer transition-all" title="تبديل الوضع الليلي / النهاري لواجهة الإدارة">
@@ -646,8 +746,20 @@
                             <input type="checkbox" id="chkTogglePriceHelper" checked onchange="toggleSection('priceHelper', true)" class="accent-green-600 w-3.5 h-3.5">
                         </label>
                         <label class="price-control flex items-center justify-between gap-2 font-bold text-gray-700 cursor-pointer hover:bg-gray-50 px-2 py-1 rounded">
+                            <span>Retenue de Garantie</span>
+                            <input type="checkbox" id="chkToggleRetenue" checked onchange="toggleSection('retenue', true)" class="accent-cyan-600 w-3.5 h-3.5">
+                        </label>
+                        <label class="price-control flex items-center justify-between gap-2 font-bold text-gray-700 cursor-pointer hover:bg-gray-50 px-2 py-1 rounded">
                             <span>Versement</span>
                             <input type="checkbox" id="chkToggleRemise" checked onchange="toggleSection('remise', true)" class="accent-purple-600 w-3.5 h-3.5">
+                        </label>
+                        <label class="flex items-center justify-between gap-2 font-bold text-gray-700 cursor-pointer hover:bg-gray-50 px-2 py-1 rounded">
+                            <span>الرقم التسلسلي (S/N)</span>
+                            <input type="checkbox" id="chkToggleSerial" checked onchange="toggleSerialInputs(true)" class="accent-slate-700 w-3.5 h-3.5">
+                        </label>
+                        <label class="flex items-center justify-between gap-2 font-bold text-gray-700 cursor-pointer hover:bg-gray-50 px-2 py-1 rounded">
+                            <span>تنبيه المخزون المنخفض</span>
+                            <input type="checkbox" id="chkToggleLowStock" checked onchange="toggleLowStockAlertsPref(true)" class="accent-amber-600 w-3.5 h-3.5">
                         </label>
                         <label class="price-control flex items-center justify-between gap-2 font-bold text-gray-700 cursor-pointer hover:bg-gray-50 px-2 py-1 rounded">
                             <span>المبلغ بالحروف</span>
@@ -707,13 +819,16 @@
                     <i class="fas fa-cloud-upload-alt text-xs"></i> Importer
                 </button>
 
+                <button type="button" onclick="sendCurrentOrSavedDocViaWhatsApp()" class="flex items-center gap-1 bg-emerald-600 hover:bg-emerald-700 text-white px-2.5 py-1.5 rounded-lg font-bold shadow-sm text-xs cursor-pointer" title="إرسال ملخص الوثيقة عبر واتساب">
+                    <i class="fab fa-whatsapp"></i> WhatsApp
+                </button>
                 <button onclick="openEmailModal()" class="flex items-center gap-1 bg-indigo-600 hover:bg-indigo-700 text-white px-2.5 py-1.5 rounded-lg font-bold shadow-sm text-xs cursor-pointer" title="إرسال عبر البريد الإلكتروني">
                     <i class="fas fa-envelope"></i> Email
                 </button>
                 <button onclick="downloadPDF()" class="flex items-center gap-1 bg-red-600 hover:bg-red-700 text-white px-3 py-1.5 rounded-lg font-black shadow-md text-sm cursor-pointer">
                     <i class="fas fa-file-pdf"></i> PDF
                 </button>
-                <button onclick="window.print()" class="flex items-center gap-1 bg-gray-800 hover:bg-black text-white px-2.5 py-1.5 rounded-lg font-bold shadow-md text-xs cursor-pointer">
+                <button onclick="triggerPrintDocument()" class="flex items-center gap-1 bg-gray-800 hover:bg-black text-white px-2.5 py-1.5 rounded-lg font-bold shadow-md text-xs cursor-pointer">
                     <i class="fas fa-print"></i> طباعة
                 </button>
             </div>
@@ -755,6 +870,64 @@
             <button onclick="dismissPriceSyncBanner()" class="text-amber-700 hover:text-amber-950 px-1.5 py-1 cursor-pointer" title="إغلاق"><i class="fas fa-times"></i></button>
         </div>
     </div>
+
+    <!-- تنبيه المخزون المنخفض (<= 3 قطع) -->
+    <div id="lowStockBanner" class="no-print hidden w-[96%] max-w-4xl mb-2 bg-amber-50 border border-amber-400 text-amber-950 rounded-xl px-3.5 py-2 shadow-sm flex-wrap items-center justify-between gap-2 text-xs" dir="rtl"></div>
+
+    <!-- شريط التبديل السريع للهاتف (< 768px) بين البطاقات اللمسية وورقة A4 -->
+    <div id="mobileViewModeBar" class="no-print md:hidden w-[96%] mt-1.5 mb-1 bg-white border border-gray-300 rounded-xl p-1.5 shadow-xs flex items-center justify-between gap-2 text-xs" dir="rtl">
+        <div class="flex items-center gap-1 bg-gray-100 p-1 rounded-lg flex-1">
+            <button type="button" id="btnViewMobileCards" onclick="setMobileEditorView('cards')"
+                class="flex-1 py-1.5 px-2 rounded-md font-black bg-red-600 text-white shadow-xs flex items-center justify-center gap-1 cursor-pointer">
+                <i class="fas fa-th-list"></i> بطاقات لمسية
+            </button>
+            <button type="button" id="btnViewMobileA4" onclick="setMobileEditorView('a4')"
+                class="flex-1 py-1.5 px-2 rounded-md font-bold text-gray-700 flex items-center justify-center gap-1 cursor-pointer">
+                <i class="fas fa-file-alt"></i> ورقة A4
+            </button>
+        </div>
+        <button type="button" onclick="addInvoiceItem()" class="bg-gray-900 text-white px-3 py-2 rounded-lg font-black flex items-center gap-1 shrink-0 cursor-pointer">
+            <i class="fas fa-plus"></i> سلعة
+        </button>
+    </div>
+
+    <!-- محرر البطاقات اللمسي للهاتف (#mobileCardEditor) -->
+    <section id="mobileCardEditor" class="no-print w-[96%] gap-2.5 my-1.5" dir="rtl">
+        <div class="mob-item-card bg-white border border-gray-300 rounded-2xl p-3 shadow-sm flex flex-col gap-2">
+            <div class="flex items-center justify-between border-b border-gray-200 pb-1.5">
+                <span class="font-black text-gray-900 text-xs flex items-center gap-1.5">
+                    <i class="fas fa-file-invoice text-red-600"></i> بيانات الوثيقة والعميل
+                </span>
+                <span id="mobCardDocTypeBadge" class="px-2 py-0.5 rounded-full text-[10px] font-black bg-red-100 text-red-800">FACTURE</span>
+            </div>
+            <div class="grid grid-cols-2 gap-2" dir="ltr">
+                <div>
+                    <label class="block text-[10px] font-bold text-gray-500 mb-0.5">N° Document</label>
+                    <input type="text" id="mobCardDocNum" oninput="document.getElementById('invoiceNum').value=this.value; syncInvoiceData(); generateQR(); saveDraft();"
+                        class="w-full border border-gray-300 rounded-lg px-2.5 py-1.5 font-black text-red-600 text-xs">
+                </div>
+                <div>
+                    <label class="block text-[10px] font-bold text-gray-500 mb-0.5">Date</label>
+                    <input type="text" id="mobCardDocDate" oninput="document.getElementById('invoiceDate').value=this.value; syncInvoiceData(); generateQR(); saveDraft();"
+                        class="w-full border border-gray-300 rounded-lg px-2.5 py-1.5 font-bold text-gray-800 text-xs">
+                </div>
+            </div>
+            <div dir="ltr">
+                <label class="block text-[10px] font-bold text-gray-500 mb-0.5">Client (Nom / Raison sociale)</label>
+                <input type="text" id="mobCardClientName" list="clientsDatalist"
+                    oninput="document.getElementById('clientName').value=this.value; handleClientNameInput(); generateQR(); saveDraft();"
+                    placeholder="Nom du client..."
+                    class="w-full border border-gray-300 rounded-lg px-2.5 py-1.5 font-black text-gray-900 text-xs">
+            </div>
+        </div>
+
+        <div id="mobileCardsList" class="flex flex-col gap-2.5"></div>
+
+        <button type="button" onclick="addInvoiceItem()"
+            class="w-full py-3 rounded-2xl border-2 border-dashed border-gray-400 bg-white/80 hover:bg-white text-gray-800 font-black text-xs flex items-center justify-center gap-2 cursor-pointer">
+            <i class="fas fa-plus-circle text-red-600 text-base"></i> إضافة سلعة جديدة إلى القائمة
+        </button>
+    </section>
 
     <!-- حاوية الفاتورة A4 -->
     <div class="wrapper-scroll print-container flex justify-center" id="invoiceScrollWrapper">
@@ -899,6 +1072,23 @@
                         </div>
                     </div>
 
+                    <!-- حقول Fiche d'intervention (تظهر عند اختيار وثيقة التدخل التقني) -->
+                    <div id="sectionInterventionRef" class="hidden mb-1 px-2 py-1 rounded border border-cyan-400 bg-cyan-50/70 flex flex-col gap-1 text-[8px]">
+                        <div class="font-black text-cyan-950 border-b border-cyan-200 pb-0.5 flex items-center justify-between">
+                            <span><i class="fas fa-tools text-cyan-700 mr-1"></i> FICHE D'INTERVENTION TECHNIQUE</span>
+                            <span>Date Interv. : <input type="text" id="intervDate" placeholder="JJ/MM/AAAA" oninput="saveDraft()" class="w-20 font-bold border-b border-dashed border-cyan-500 text-center"></span>
+                        </div>
+                        <div class="grid grid-cols-3 gap-1.5">
+                            <div class="flex items-center gap-1"><span class="font-bold text-cyan-900 shrink-0">Technicien :</span> <input type="text" id="intervTechnician" placeholder="Nom technicien..." oninput="saveDraft()" class="w-full font-bold border-b border-dashed border-cyan-400"></div>
+                            <div class="flex items-center gap-1"><span class="font-bold text-cyan-900 shrink-0">Équipement :</span> <input type="text" id="intervEquipment" placeholder="DVR / Caméra / Centrale..." oninput="saveDraft()" class="w-full font-bold border-b border-dashed border-cyan-400"></div>
+                            <div class="flex items-center gap-1"><span class="font-bold text-cyan-900 shrink-0">N° Série :</span> <input type="text" id="intervSerial" placeholder="S/N appareil..." oninput="saveDraft()" class="w-full font-mono font-bold border-b border-dashed border-cyan-400"></div>
+                        </div>
+                        <div class="grid grid-cols-2 gap-1.5">
+                            <div class="flex items-center gap-1"><span class="font-bold text-cyan-900 shrink-0">Panne signalée :</span> <input type="text" id="intervIssue" placeholder="Anomalie constatée..." oninput="saveDraft()" class="w-full font-bold border-b border-dashed border-cyan-400"></div>
+                            <div class="flex items-center gap-1"><span class="font-bold text-cyan-900 shrink-0">Travaux effectués :</span> <input type="text" id="intervWork" placeholder="Opérations réalisées..." oninput="saveDraft()" class="w-full font-bold border-b border-dashed border-cyan-400"></div>
+                        </div>
+                    </div>
+
                     <!-- جدول السلع المتكيف مع الكثافة المختارة ونوع الوثيقة -->
                     <div class="flex-1 overflow-hidden min-h-0">
                         <table class="w-full text-left border-collapse">
@@ -1006,6 +1196,15 @@
                                     <tr class="border-b border-gray-300 bg-gray-50">
                                         <td class="py-[1px] px-1.5 font-black text-gray-800">Total TTC</td>
                                         <td class="py-[1px] px-1.5 font-black text-right text-red-600" id="valTotalTtc">0 DA</td>
+                                    </tr>
+                                    <tr class="border-b border-gray-300 bg-cyan-50/60" id="rowRetenue">
+                                        <td class="py-[1px] px-1.5 font-bold text-cyan-950 text-[8px]">
+                                            <div class="flex items-center justify-between">
+                                                <span>Retenue Garantie</span>
+                                                <input type="number" id="retenueRateInput" value="0" min="0" max="100" step="0.5" oninput="calculateTotals(); saveDraft();" class="w-8 bg-white border rounded text-center text-cyan-800 font-bold text-[8px] py-0">%
+                                            </div>
+                                        </td>
+                                        <td class="py-[1px] px-1.5 font-bold text-right text-cyan-900" id="valRetenue">0 DA</td>
                                     </tr>
                                     <tr class="border-b border-gray-300 bg-purple-50/50" id="rowRemise">
                                         <td class="py-[1px] px-1.5 font-bold text-purple-900 text-[8px]">
@@ -1136,7 +1335,7 @@
                 </div>
 
                 <!-- مؤشرات الأداء الرئيسية -->
-                <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+                <div class="grid grid-cols-2 md:grid-cols-5 gap-3">
                     <div class="bg-white p-3.5 rounded-xl shadow border border-gray-200 text-center">
                         <div class="text-gray-500 font-bold mb-1">إجمالي الفواتير (TTC)</div>
                         <div id="repTotalInvoiced" class="text-lg font-black text-gray-900">0 DA</div>
@@ -1149,9 +1348,14 @@
                         <div class="text-gray-500 font-bold mb-1">المستحقات غير المحصّلة</div>
                         <div id="repTotalPending" class="text-lg font-black text-red-600">0 DA</div>
                     </div>
-                    <div id="repProfitBox" class="bg-white p-3.5 rounded-xl shadow border border-emerald-300 text-center" style="display:none;">
-                        <div class="text-gray-500 font-bold mb-1">إجمالي الفائدة (المحصّلة)</div>
+                    <div class="bg-white p-3.5 rounded-xl shadow border border-fuchsia-300 text-center">
+                        <div class="text-gray-500 font-bold mb-1">المصاريف التشغيلية</div>
+                        <div id="repTotalExpenses" class="text-lg font-black text-fuchsia-800">0 DA</div>
+                    </div>
+                    <div id="repProfitBox" class="bg-white p-3.5 rounded-xl shadow border border-emerald-400 text-center" style="display:none;">
+                        <div class="text-gray-500 font-bold mb-1">صافي الربح الحقيقي</div>
                         <div id="repTotalProfit" class="text-lg font-black text-emerald-700">0 DA</div>
+                        <div id="repProfitFormulaNote" class="text-[10px] text-gray-500 font-bold mt-0.5">ربح المبيعات − المصاريف</div>
                     </div>
                 </div>
 
@@ -1178,7 +1382,7 @@
                     </div>
 
                     <!-- بطاقات ملخص السنة المختارة -->
-                    <div class="grid grid-cols-2 md:grid-cols-4 gap-2.5 text-center">
+                    <div class="grid grid-cols-2 md:grid-cols-5 gap-2.5 text-center">
                         <div class="p-2.5 rounded-xl bg-blue-50 border border-blue-200">
                             <div class="text-[11px] font-bold text-blue-900 mb-0.5">صافي المبيعات السنوية (HT)</div>
                             <div id="chartYearSales" class="text-sm sm:text-base font-black text-blue-950" dir="ltr">0 DA</div>
@@ -1187,12 +1391,16 @@
                             <div class="text-[11px] font-bold text-amber-900 mb-0.5">إجمالي التكلفة السنوية</div>
                             <div id="chartYearCost" class="text-sm sm:text-base font-black text-amber-950" dir="ltr">0 DA</div>
                         </div>
+                        <div class="p-2.5 rounded-xl bg-fuchsia-50 border border-fuchsia-200">
+                            <div class="text-[11px] font-bold text-fuchsia-900 mb-0.5">المصاريف التشغيلية السنوية</div>
+                            <div id="chartYearExpenses" class="text-sm sm:text-base font-black text-fuchsia-950" dir="ltr">0 DA</div>
+                        </div>
                         <div class="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200">
-                            <div class="text-[11px] font-bold text-emerald-900 mb-0.5">صافي الأرباح السنوية</div>
+                            <div class="text-[11px] font-bold text-emerald-900 mb-0.5">صافي الربح الحقيقي السنوي</div>
                             <div id="chartYearProfit" class="text-sm sm:text-base font-black text-emerald-800" dir="ltr">0 DA</div>
                         </div>
-                        <div class="p-2.5 rounded-xl bg-purple-50 border border-purple-200">
-                            <div class="text-[11px] font-bold text-purple-900 mb-0.5">متوسط هامش الربح</div>
+                        <div class="p-2.5 rounded-xl bg-purple-50 border border-purple-200 col-span-2 md:col-span-1">
+                            <div class="text-[11px] font-bold text-purple-900 mb-0.5">هامش الربح الحقيقي</div>
                             <div id="chartYearMargin" class="text-sm sm:text-base font-black text-purple-900" dir="ltr">0%</div>
                         </div>
                     </div>
@@ -1200,8 +1408,9 @@
                     <!-- وسيلة الإيضاح -->
                     <div class="flex flex-wrap items-center justify-center gap-4 text-[11px] font-bold text-gray-700">
                         <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-xs bg-blue-600 inline-block"></span> صافي المبيعات (HT)</span>
-                        <span id="legendCostItem" class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-xs bg-amber-500 inline-block"></span> التكلفة الإجمالية</span>
-                        <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-xs bg-emerald-500 inline-block"></span> صافي الربح</span>
+                        <span id="legendCostItem" class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-xs bg-amber-500 inline-block"></span> تكلفة السلع</span>
+                        <span id="legendExpensesItem" class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-xs bg-fuchsia-600 inline-block"></span> المصاريف التشغيلية</span>
+                        <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-xs bg-emerald-500 inline-block"></span> صافي الربح الحقيقي</span>
                     </div>
 
                     <!-- حاوية الرسم البياني التفاعلي (Canvas Offline) -->
@@ -1224,9 +1433,10 @@
                                         <th class="py-2 px-3 text-center">الفواتير</th>
                                         <th class="py-2 px-3 text-left">المبيعات (HT)</th>
                                         <th class="py-2 px-3 text-left">المرتجعات (Avoir)</th>
-                                        <th class="py-2 px-3 text-left">التكلفة</th>
-                                        <th class="py-2 px-3 text-left">صافي الربح</th>
-                                        <th class="py-2 px-3 text-center">هامش الربح</th>
+                                        <th class="py-2 px-3 text-left">تكلفة السلع</th>
+                                        <th class="py-2 px-3 text-left">المصاريف التشغيلية</th>
+                                        <th class="py-2 px-3 text-left">صافي الربح الحقيقي</th>
+                                        <th class="py-2 px-3 text-center">الهامش الحقيقي</th>
                                     </tr>
                                 </thead>
                                 <tbody id="monthlyProfitTableBody"></tbody>
@@ -1280,7 +1490,7 @@
                     <h3 class="font-black text-gray-800 mb-3 text-sm flex items-center gap-2">
                         <i class="fas fa-balance-scale text-indigo-700"></i> ملخص المراكز المالية والالتزامات الحالية
                     </h3>
-                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-center">
+                    <div class="grid grid-cols-1 sm:grid-cols-4 gap-3 text-center">
                         <div class="p-3 rounded-xl bg-cyan-50 border border-cyan-200">
                             <div class="text-cyan-900 font-bold mb-1">إجمالي مستحقات الشركة لدى المدينين</div>
                             <div id="repSumDebtors" class="text-base font-black text-cyan-950">0 DA</div>
@@ -1292,6 +1502,10 @@
                         <div class="p-3 rounded-xl bg-amber-50 border border-amber-200">
                             <div class="text-amber-900 font-bold mb-1">صافي الرواتب المستحقة للموظفين</div>
                             <div id="repSumPayroll" class="text-base font-black text-amber-950">0 DA</div>
+                        </div>
+                        <div class="p-3 rounded-xl bg-fuchsia-50 border border-fuchsia-200">
+                            <div class="text-fuchsia-900 font-bold mb-1">المصاريف التشغيلية (الفترة)</div>
+                            <div id="repSumExpenses" class="text-base font-black text-fuchsia-950">0 DA</div>
                         </div>
                     </div>
                 </div>
@@ -1691,6 +1905,120 @@
         </div>
     </div>
 
+    <!-- ================= نافذة إدارة المصاريف التشغيلية الشهرية ================= -->
+    <div id="expensesModal" class="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm hidden no-print flex items-center justify-center p-2 sm:p-4">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-5xl overflow-hidden flex flex-col max-h-[92vh] modal-enter" dir="rtl">
+            <div class="bg-fuchsia-900 text-white px-4 sm:px-6 py-3 sm:py-4 flex justify-between items-center shrink-0">
+                <h2 class="text-sm sm:text-lg font-bold flex items-center gap-2">
+                    <i class="fas fa-wallet"></i> إدارة المصاريف التشغيلية الشهرية (إيجار، فواتير، نقل، ضرائب...)
+                </h2>
+                <button onclick="toggleExpensesModal(false)" class="text-gray-200 hover:text-white text-2xl cursor-pointer"><i class="fas fa-times"></i></button>
+            </div>
+
+            <div class="p-3 sm:p-5 overflow-y-auto flex-1 bg-gray-100 flex flex-col gap-3 text-xs">
+                <!-- بطاقات ملخص المصاريف -->
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-3 shrink-0">
+                    <div class="bg-white p-2.5 sm:p-3 rounded-xl shadow border border-fuchsia-200 text-center">
+                        <div class="text-[10px] sm:text-xs text-gray-500 font-bold mb-0.5">مصاريف الفترة المحددة</div>
+                        <div id="expFilteredTotal" class="text-xs sm:text-lg font-black text-fuchsia-800" dir="ltr">0 DA</div>
+                    </div>
+                    <div class="bg-white p-2.5 sm:p-3 rounded-xl shadow border border-gray-200 text-center">
+                        <div class="text-[10px] sm:text-xs text-gray-500 font-bold mb-0.5">مصاريف الشهر الحالي</div>
+                        <div id="expCurrentMonthTotal" class="text-xs sm:text-lg font-black text-gray-900" dir="ltr">0 DA</div>
+                    </div>
+                    <div class="bg-white p-2.5 sm:p-3 rounded-xl shadow border border-gray-200 text-center">
+                        <div class="text-[10px] sm:text-xs text-gray-500 font-bold mb-0.5">مصاريف السنة الحالية</div>
+                        <div id="expCurrentYearTotal" class="text-xs sm:text-lg font-black text-rose-700" dir="ltr">0 DA</div>
+                    </div>
+                    <div class="bg-white p-2.5 sm:p-3 rounded-xl shadow border border-gray-200 text-center">
+                        <div class="text-[10px] sm:text-xs text-gray-500 font-bold mb-0.5">عدد العمليات</div>
+                        <div id="expFilteredCount" class="text-xs sm:text-lg font-black text-indigo-800">0</div>
+                    </div>
+                </div>
+
+                <!-- نموذج إضافة / تعديل مصروف تشغيلي -->
+                <div class="bg-white p-3 sm:p-4 rounded-xl shadow border border-gray-200 shrink-0">
+                    <div class="flex items-center justify-between mb-2">
+                        <h3 id="expenseFormTitle" class="font-black text-gray-800 text-xs sm:text-sm">إضافة مصروف تشغيلي جديد:</h3>
+                        <button type="button" id="btnCancelExpenseEdit" onclick="resetExpenseForm()" class="hidden text-xs font-bold text-gray-500 hover:text-gray-800 cursor-pointer">
+                            إلغاء التعديل
+                        </button>
+                    </div>
+                    <div class="grid grid-cols-2 md:grid-cols-6 gap-2">
+                        <input type="date" id="expDate" class="border-2 border-gray-300 rounded-lg px-2 py-1.5 font-bold outline-none focus:border-fuchsia-600">
+                        <select id="expCategory" class="border-2 border-gray-300 rounded-lg px-2 py-1.5 font-bold outline-none focus:border-fuchsia-600">
+                            <option value="loyer">إيجار المحل / المقر</option>
+                            <option value="utilities">كهرباء / ماء / إنترنت</option>
+                            <option value="transport">نقل ووقود وتنقلات</option>
+                            <option value="taxes">ضرائب وتأمين ورسوم</option>
+                            <option value="maintenance">صيانة ومستلزمات</option>
+                            <option value="marketing">إعلانات وتسويق</option>
+                            <option value="other">مصاريف تشغيلية أخرى</option>
+                        </select>
+                        <input type="text" id="expLabel" placeholder="البيان / وصف المصروف *" class="col-span-2 md:col-span-2 border-2 border-gray-300 rounded-lg px-2.5 py-1.5 font-bold outline-none focus:border-fuchsia-600">
+                        <input type="number" id="expAmount" placeholder="المبلغ (DA) *" class="border-2 border-gray-300 rounded-lg px-2.5 py-1.5 font-black outline-none focus:border-fuchsia-600 text-left" dir="ltr">
+                        <select id="expPaymentMethod" class="border-2 border-gray-300 rounded-lg px-2 py-1.5 font-bold outline-none focus:border-fuchsia-600">
+                            <option value="Espèces">Espèces</option>
+                            <option value="Virement bancaire">Virement bancaire</option>
+                            <option value="Chèque">Chèque</option>
+                            <option value="Carte">Carte</option>
+                        </select>
+                    </div>
+                    <div class="mt-2 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2">
+                        <input type="text" id="expNote" placeholder="ملاحظة أو رقم وصل / مرجع (اختياري)..." class="flex-1 border-2 border-gray-300 rounded-lg px-2.5 py-1.5 font-bold outline-none focus:border-fuchsia-600">
+                        <button type="button" onclick="saveExpenseRecord()" class="bg-fuchsia-800 hover:bg-fuchsia-900 text-white px-5 py-1.5 rounded-lg font-bold cursor-pointer shrink-0">
+                            <i class="fas fa-save ml-1"></i> <span id="btnSaveExpenseLabel">حفظ المصروف</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- شريط الفلترة والتصدير -->
+                <div class="bg-white p-3 rounded-xl shadow border border-gray-200 flex flex-wrap items-center justify-between gap-2 shrink-0">
+                    <div class="flex flex-wrap items-center gap-2 flex-1">
+                        <input type="month" id="expMonthFilter" onchange="renderExpensesTable()" class="border-2 border-gray-300 rounded-lg px-2.5 py-1.5 font-bold text-xs outline-none focus:border-fuchsia-600">
+                        <button type="button" onclick="setExpenseFilterCurrentMonth()" class="bg-fuchsia-100 hover:bg-fuchsia-200 text-fuchsia-900 px-2.5 py-1.5 rounded-lg font-bold text-xs cursor-pointer">
+                            الشهر الحالي
+                        </button>
+                        <button type="button" onclick="document.getElementById('expMonthFilter').value=''; renderExpensesTable();" class="bg-gray-200 hover:bg-gray-300 text-gray-800 px-2.5 py-1.5 rounded-lg font-bold text-xs cursor-pointer">
+                            كل الأشهر
+                        </button>
+                        <select id="expCategoryFilter" onchange="renderExpensesTable()" class="border-2 border-gray-300 rounded-lg px-2.5 py-1.5 font-bold text-xs outline-none focus:border-fuchsia-600">
+                            <option value="">كل التصنيفات</option>
+                            <option value="loyer">إيجار المحل / المقر</option>
+                            <option value="utilities">كهرباء / ماء / إنترنت</option>
+                            <option value="transport">نقل ووقود وتنقلات</option>
+                            <option value="taxes">ضرائب وتأمين ورسوم</option>
+                            <option value="maintenance">صيانة ومستلزمات</option>
+                            <option value="marketing">إعلانات وتسويق</option>
+                            <option value="other">مصاريف تشغيلية أخرى</option>
+                        </select>
+                        <input type="text" id="expSearchInput" oninput="renderExpensesTable()" placeholder="🔍 بحث بالبيان أو الملاحظة..." class="flex-1 min-w-[160px] border-2 border-gray-300 rounded-lg px-2.5 py-1.5 font-bold text-xs outline-none focus:border-fuchsia-600">
+                    </div>
+                    <button type="button" onclick="exportExpensesCSV()" class="bg-emerald-700 hover:bg-emerald-800 text-white px-3 py-1.5 rounded-lg font-bold text-xs cursor-pointer shrink-0">
+                        <i class="fas fa-file-csv ml-1"></i> تصدير CSV
+                    </button>
+                </div>
+
+                <!-- جدول المصاريف التشغيلية -->
+                <div class="bg-white rounded-xl shadow overflow-x-auto border border-gray-200 shrink-0">
+                    <table class="w-full text-right text-xs sm:text-sm min-w-[640px]">
+                        <thead class="bg-gray-800 text-white">
+                            <tr>
+                                <th class="py-2.5 px-3">التاريخ</th>
+                                <th class="py-2.5 px-3">التصنيف</th>
+                                <th class="py-2.5 px-3">البيان والملاحظات</th>
+                                <th class="py-2.5 px-3 text-center">طريقة الدفع</th>
+                                <th class="py-2.5 px-3 text-left">المبلغ</th>
+                                <th class="py-2.5 px-3 text-center">إجراءات</th>
+                            </tr>
+                        </thead>
+                        <tbody id="expensesTableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- نافذة إضافة سلعة من الفاتورة إلى الكتالوج السريع -->
     <div id="quickAddCatalogModal" class="fixed inset-0 z-[70] bg-black/70 backdrop-blur-sm hidden no-print flex items-center justify-center p-4">
         <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden modal-enter" dir="rtl">
@@ -1785,6 +2113,7 @@
                         <option value="avoir">Facture d'Avoir</option>
                         <option value="bl">Bon de Livraison</option>
                         <option value="attachement">Attachement</option>
+                        <option value="intervention">Fiche d'Intervention</option>
                     </select>
                     <select id="historyStatusFilter" onchange="renderHistoryTable()" class="border-2 border-gray-300 rounded-lg px-2.5 py-2 font-bold text-xs outline-none bg-white cursor-pointer">
                         <option value="">Tous les statuts</option>
@@ -2024,11 +2353,13 @@
         let quickAddRowId = null;
         let useDocPrefix = true;
         let showUnitCol = false;
+        let showSerialCol = true;
+        let showLowStockBanner = true;
         let syncStockOnSave = false;
         let wordsManuallyEdited = false;
         let timbreManuallyEdited = false;
-        let docCounters = { facture: 40, proforma: 0, bl: 0, attachement: 0, avoir: 0 };
-        let docNumDrafts = { facture: null, proforma: null, bl: null, attachement: null, avoir: null };
+        let docCounters = { facture: 40, proforma: 0, bl: 0, attachement: 0, avoir: 0, intervention: 0 };
+        let docNumDrafts = { facture: null, proforma: null, bl: null, attachement: null, avoir: null, intervention: null };
         let isAdminDarkMode = false;
 
         const DOC_PREFIXES = {
@@ -2036,7 +2367,8 @@
             proforma: 'PRO-',
             bl: 'BL-',
             attachement: 'ATT-',
-            avoir: 'AV-'
+            avoir: 'AV-',
+            intervention: 'INT-'
         };
 
         const DEFAULT_NOTES = {
@@ -2044,7 +2376,8 @@
             proforma: 'Garantie matériel 12 mois. Service après-vente assuré.',
             bl: "Marchandise livrée en bon état. Réserve de propriété jusqu'au paiement intégral.",
             attachement: "Marchandise livrée en bon état. Réserve de propriété jusqu'au paiement intégral.",
-            avoir: "Facture d'avoir établie suite à retour de marchandise / régularisation."
+            avoir: "Facture d'avoir établie suite à retour de marchandise / régularisation.",
+            intervention: "Intervention technique effectuée conformément aux normes de sécurité. Garantie pièces et main-d'œuvre selon conditions."
         };
 
         function isNoPriceDoc(type = docType) {
@@ -2196,6 +2529,7 @@
             renderExtraCharges();
             updateAuthUI();
             initAdminDarkMode();
+            setMobileEditorView(window.innerWidth < 768 ? 'cards' : 'a4');
             checkBackupReminder();
         }
 
@@ -2374,6 +2708,13 @@
                     avoirOrigNum: document.getElementById('avoirOrigNum') ? document.getElementById('avoirOrigNum').value : '',
                     avoirOrigDate: document.getElementById('avoirOrigDate') ? document.getElementById('avoirOrigDate').value : '',
                     avoirReason: document.getElementById('avoirReason') ? document.getElementById('avoirReason').value : '',
+                    intervDate: document.getElementById('intervDate') ? document.getElementById('intervDate').value : '',
+                    intervTechnician: document.getElementById('intervTechnician') ? document.getElementById('intervTechnician').value : '',
+                    intervEquipment: document.getElementById('intervEquipment') ? document.getElementById('intervEquipment').value : '',
+                    intervSerial: document.getElementById('intervSerial') ? document.getElementById('intervSerial').value : '',
+                    intervIssue: document.getElementById('intervIssue') ? document.getElementById('intervIssue').value : '',
+                    intervWork: document.getElementById('intervWork') ? document.getElementById('intervWork').value : '',
+                    retenueRate: document.getElementById('retenueRateInput') ? document.getElementById('retenueRateInput').value : '0',
                     clientName: document.getElementById('clientName').value,
                     clientAddress: document.getElementById('clientAddress').value,
                     clientNif: document.getElementById('clientNif').value,
@@ -2421,6 +2762,13 @@
                 if (d.avoirOrigNum !== undefined && document.getElementById('avoirOrigNum')) document.getElementById('avoirOrigNum').value = d.avoirOrigNum;
                 if (d.avoirOrigDate !== undefined && document.getElementById('avoirOrigDate')) document.getElementById('avoirOrigDate').value = d.avoirOrigDate;
                 if (d.avoirReason !== undefined && document.getElementById('avoirReason')) document.getElementById('avoirReason').value = d.avoirReason;
+                if (d.intervDate !== undefined && document.getElementById('intervDate')) document.getElementById('intervDate').value = d.intervDate;
+                if (d.intervTechnician !== undefined && document.getElementById('intervTechnician')) document.getElementById('intervTechnician').value = d.intervTechnician;
+                if (d.intervEquipment !== undefined && document.getElementById('intervEquipment')) document.getElementById('intervEquipment').value = d.intervEquipment;
+                if (d.intervSerial !== undefined && document.getElementById('intervSerial')) document.getElementById('intervSerial').value = d.intervSerial;
+                if (d.intervIssue !== undefined && document.getElementById('intervIssue')) document.getElementById('intervIssue').value = d.intervIssue;
+                if (d.intervWork !== undefined && document.getElementById('intervWork')) document.getElementById('intervWork').value = d.intervWork;
+                if (d.retenueRate !== undefined && document.getElementById('retenueRateInput')) document.getElementById('retenueRateInput').value = d.retenueRate;
                 if (d.clientName !== undefined) document.getElementById('clientName').value = d.clientName;
                 if (d.clientAddress !== undefined) document.getElementById('clientAddress').value = d.clientAddress;
                 if (d.clientNif !== undefined) document.getElementById('clientNif').value = d.clientNif;
@@ -2462,12 +2810,15 @@
                 rowDensity: document.getElementById('rowDensitySelect').value,
                 orderRef: document.getElementById('chkToggleOrderRef').checked,
                 showUnitCol: document.getElementById('chkToggleUnit').checked,
+                showSerialCol: document.getElementById('chkToggleSerial') ? document.getElementById('chkToggleSerial').checked : true,
+                showLowStockBanner: document.getElementById('chkToggleLowStock') ? document.getElementById('chkToggleLowStock').checked : true,
                 paymentMode: document.getElementById('chkTogglePaymentMode').checked,
                 timbre: document.getElementById('chkToggleTimbre').checked,
                 frais: document.getElementById('chkToggleFrais').checked,
                 notes: document.getElementById('chkToggleNotes').checked,
                 bank: document.getElementById('chkToggleBank').checked,
                 priceHelper: document.getElementById('chkTogglePriceHelper').checked,
+                retenue: document.getElementById('chkToggleRetenue') ? document.getElementById('chkToggleRetenue').checked : true,
                 remise: document.getElementById('chkToggleRemise').checked,
                 words: document.getElementById('chkToggleWords').checked,
                 qrIncludeInvoiceData: document.getElementById('chkQrIncludeInvoiceData').checked,
@@ -2477,6 +2828,8 @@
                 useDocPrefix: document.getElementById('chkUseDocPrefix').checked
             };
             syncStockOnSave = prefs.syncStockOnSave;
+            showSerialCol = prefs.showSerialCol;
+            showLowStockBanner = prefs.showLowStockBanner;
             localStorage.setItem('dafis_display_prefs', JSON.stringify(prefs));
         }
 
@@ -2491,12 +2844,24 @@
                     showUnitCol = p.showUnitCol;
                     document.getElementById('chkToggleUnit').checked = p.showUnitCol;
                 }
+                if (typeof p.showSerialCol === 'boolean') {
+                    showSerialCol = p.showSerialCol;
+                    if (document.getElementById('chkToggleSerial')) document.getElementById('chkToggleSerial').checked = p.showSerialCol;
+                }
+                document.body.classList.toggle('hide-serial-inputs', !showSerialCol);
+                if (typeof p.showLowStockBanner === 'boolean') {
+                    showLowStockBanner = p.showLowStockBanner;
+                    if (document.getElementById('chkToggleLowStock')) document.getElementById('chkToggleLowStock').checked = p.showLowStockBanner;
+                }
                 if (typeof p.paymentMode === 'boolean') document.getElementById('chkTogglePaymentMode').checked = p.paymentMode;
                 if (typeof p.timbre === 'boolean') document.getElementById('chkToggleTimbre').checked = p.timbre;
                 if (typeof p.frais === 'boolean') document.getElementById('chkToggleFrais').checked = p.frais;
                 if (typeof p.notes === 'boolean') document.getElementById('chkToggleNotes').checked = p.notes;
                 if (typeof p.bank === 'boolean') document.getElementById('chkToggleBank').checked = p.bank;
                 if (typeof p.priceHelper === 'boolean') document.getElementById('chkTogglePriceHelper').checked = p.priceHelper;
+                if (typeof p.retenue === 'boolean' && document.getElementById('chkToggleRetenue')) {
+                    document.getElementById('chkToggleRetenue').checked = p.retenue;
+                }
                 if (typeof p.remise === 'boolean') document.getElementById('chkToggleRemise').checked = p.remise;
                 if (typeof p.words === 'boolean') document.getElementById('chkToggleWords').checked = p.words;
                 if (typeof p.qrIncludeInvoiceData === 'boolean') document.getElementById('chkQrIncludeInvoiceData').checked = p.qrIncludeInvoiceData;
@@ -2517,7 +2882,23 @@
         }
 
         function applyAllSectionToggles() {
-            ['orderRef', 'paymentMode', 'timbre', 'frais', 'notes', 'bank', 'priceHelper', 'remise', 'words'].forEach(sec => toggleSection(sec, false));
+            ['orderRef', 'paymentMode', 'timbre', 'frais', 'notes', 'bank', 'priceHelper', 'retenue', 'remise', 'words'].forEach(sec => toggleSection(sec, false));
+            document.body.classList.toggle('hide-serial-inputs', !showSerialCol);
+        }
+
+        function toggleSerialInputs(shouldSave = true) {
+            const chk = document.getElementById('chkToggleSerial');
+            showSerialCol = chk ? chk.checked : true;
+            document.body.classList.toggle('hide-serial-inputs', !showSerialCol);
+            if (shouldSave) saveDisplayPreferences();
+            requestAnimationFrame(checkPageOverflow);
+        }
+
+        function toggleLowStockAlertsPref(shouldSave = true) {
+            const chk = document.getElementById('chkToggleLowStock');
+            showLowStockBanner = chk ? chk.checked : true;
+            checkLowStockAlerts(3);
+            if (shouldSave) saveDisplayPreferences();
         }
 
         function toggleUnitColumn(shouldSave = true) {
@@ -2552,7 +2933,7 @@
         }
 
         function stripDocPrefix(numStr) {
-            return String(numStr || '').replace(/^(FAC|PRO|BL|ATT|AV)-/i, '').trim();
+            return String(numStr || '').replace(/^(FAC|PRO|BL|ATT|AV|INT)-/i, '').trim();
         }
 
         function extractSeqFromNum(numStr) {
@@ -2583,7 +2964,7 @@
             numInput.value = useDocPrefix ? `${DOC_PREFIXES[docType]}${clean}` : clean;
             docNumDrafts[docType] = numInput.value;
 
-            ['facture', 'proforma', 'avoir', 'bl', 'attachement'].forEach(t => {
+            ['facture', 'proforma', 'avoir', 'bl', 'attachement', 'intervention'].forEach(t => {
                 if (docNumDrafts[t]) {
                     const c = stripDocPrefix(docNumDrafts[t]);
                     docNumDrafts[t] = useDocPrefix ? `${DOC_PREFIXES[t]}${c}` : c;
@@ -2631,7 +3012,7 @@
         }
 
         function setDocType(newType) {
-            if (!['facture', 'proforma', 'avoir', 'bl', 'attachement'].includes(newType)) return;
+            if (!['facture', 'proforma', 'avoir', 'bl', 'attachement', 'intervention'].includes(newType)) return;
             if (docType === newType) return;
 
             docNumDrafts[docType] = document.getElementById('invoiceNum').value;
@@ -2656,16 +3037,18 @@
                 proforma: 'bg-amber-600 text-white shadow-sm',
                 avoir: 'bg-purple-700 text-white shadow-sm',
                 bl: 'bg-emerald-700 text-white shadow-sm',
-                attachement: 'bg-cyan-700 text-white shadow-sm'
+                attachement: 'bg-cyan-700 text-white shadow-sm',
+                intervention: 'bg-sky-700 text-white shadow-sm'
             };
             const labels = {
                 facture: 'Facture',
                 proforma: 'Facture Proforma',
                 avoir: "Facture d'Avoir",
                 bl: 'Bon de Livraison',
-                attachement: 'Attachement'
+                attachement: 'Attachement',
+                intervention: "Fiche d'Intervention"
             };
-            ['facture', 'proforma', 'avoir', 'bl', 'attachement'].forEach(t => {
+            ['facture', 'proforma', 'avoir', 'bl', 'attachement', 'intervention'].forEach(t => {
                 const btn = document.getElementById(`tabDoc_${t}`);
                 if (btn) {
                     if (t === docType) {
@@ -2719,6 +3102,16 @@
                 titleEl.innerText = 'ATTACHEMENT';
                 watermarkP1.innerText = 'ATTACHEMENT';
                 docTitle.innerText = `${companySettings.name || 'DAFIS SOLUTIONS'} - Attachement`;
+            } else if (docType === 'intervention') {
+                titleEl.innerText = "FICHE D'INTERVENTION";
+                watermarkP1.innerText = 'INTERVENTION';
+                docTitle.innerText = `${companySettings.name || 'DAFIS SOLUTIONS'} - Fiche d'Intervention`;
+                if (wordsPrefix) wordsPrefix.innerText = "Arrêtée la présente fiche d'intervention à la somme de :";
+            }
+
+            const intervSec = document.getElementById('sectionInterventionRef');
+            if (intervSec) {
+                intervSec.classList.toggle('hidden', docType !== 'intervention');
             }
 
             const avoirSec = document.getElementById('sectionAvoirRef');
@@ -3065,6 +3458,9 @@ ${companySettings.city || 'Tébessa - Algérie'}`;
             } else if (section === 'priceHelper') {
                 const el = document.getElementById('rowPriceHelper');
                 if (el) el.style.display = document.getElementById('chkTogglePriceHelper').checked ? 'table-row' : 'none';
+            } else if (section === 'retenue') {
+                const el = document.getElementById('rowRetenue');
+                if (el) el.style.display = (!isBL && document.getElementById('chkToggleRetenue').checked) ? 'table-row' : 'none';
             } else if (section === 'remise') {
                 const el = document.getElementById('rowRemise');
                 if (el) el.style.display = document.getElementById('chkToggleRemise').checked ? 'table-row' : 'none';
@@ -3345,9 +3741,10 @@ ${companySettings.city || 'Tébessa - Algérie'}`;
             try { companyDebts = JSON.parse(localStorage.getItem('dafis_company_debts') || '[]'); } catch (e) { companyDebts = []; }
             try { employeeRecords = JSON.parse(localStorage.getItem('dafis_employee_payroll') || '[]'); } catch (e) { employeeRecords = []; }
             try { companyDebtors = JSON.parse(localStorage.getItem('dafis_company_debtors') || '[]'); } catch (e) { companyDebtors = []; }
+            try { operationalExpenses = JSON.parse(localStorage.getItem('dafis_operational_expenses') || '[]'); } catch (e) { operationalExpenses = []; }
         }
 
-        function saveCatalog() { localStorage.setItem('dafis_catalog', JSON.stringify(catalogItems)); }
+        function saveCatalog() { localStorage.setItem('dafis_catalog', JSON.stringify(catalogItems)); if (typeof checkLowStockAlerts === 'function') checkLowStockAlerts(); }
         function saveClientsStorage() { localStorage.setItem('dafis_clients', JSON.stringify(clientsList)); }
         function saveDocCounters() { localStorage.setItem('dafis_doc_counters', JSON.stringify(docCounters)); }
         function saveDebtsStorage() { localStorage.setItem('dafis_company_debts', JSON.stringify(companyDebts)); }
@@ -4013,6 +4410,229 @@ ${companySettings.city || 'Tébessa - Algérie'}`;
             }
         }
 
+        // ================= نظام إدارة المصاريف التشغيلية الشهرية =================
+        let operationalExpenses = [];
+        let editingExpenseId = null;
+
+        const EXPENSE_CATEGORIES = {
+            loyer: { label: 'إيجار المحل / المقر', cls: 'bg-purple-100 text-purple-900' },
+            utilities: { label: 'كهرباء / ماء / إنترنت', cls: 'bg-blue-100 text-blue-900' },
+            transport: { label: 'نقل ووقود وتنقلات', cls: 'bg-amber-100 text-amber-900' },
+            taxes: { label: 'ضرائب وتأمين ورسوم', cls: 'bg-red-100 text-red-900' },
+            maintenance: { label: 'صيانة ومستلزمات', cls: 'bg-teal-100 text-teal-900' },
+            marketing: { label: 'إعلانات وتسويق', cls: 'bg-pink-100 text-pink-900' },
+            other: { label: 'مصاريف تشغيلية أخرى', cls: 'bg-gray-200 text-gray-800' }
+        };
+
+        function saveExpensesStorage() {
+            localStorage.setItem('dafis_operational_expenses', JSON.stringify(operationalExpenses));
+        }
+
+        function getCurrentYearMonthISO() {
+            const now = new Date();
+            return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+        }
+
+        function toggleExpensesModal(show) {
+            const m = document.getElementById('expensesModal');
+            if (!m) return;
+            if (show) {
+                resetExpenseForm();
+                const monthInp = document.getElementById('expMonthFilter');
+                if (monthInp && !monthInp.dataset.initialized) {
+                    monthInp.value = getCurrentYearMonthISO();
+                    monthInp.dataset.initialized = '1';
+                }
+                renderExpensesTable();
+                m.classList.remove('hidden');
+            } else {
+                m.classList.add('hidden');
+            }
+        }
+
+        function setExpenseFilterCurrentMonth() {
+            const monthInp = document.getElementById('expMonthFilter');
+            if (monthInp) monthInp.value = getCurrentYearMonthISO();
+            renderExpensesTable();
+        }
+
+        function resetExpenseForm() {
+            editingExpenseId = null;
+            document.getElementById('expenseFormTitle').textContent = 'إضافة مصروف تشغيلي جديد:';
+            document.getElementById('btnSaveExpenseLabel').textContent = 'حفظ المصروف';
+            document.getElementById('btnCancelExpenseEdit').classList.add('hidden');
+            document.getElementById('expDate').value = new Date().toISOString().split('T')[0];
+            document.getElementById('expCategory').value = 'loyer';
+            document.getElementById('expLabel').value = '';
+            document.getElementById('expAmount').value = '';
+            document.getElementById('expPaymentMethod').value = 'Espèces';
+            document.getElementById('expNote').value = '';
+        }
+
+        function saveExpenseRecord() {
+            const dateVal = document.getElementById('expDate').value || new Date().toISOString().split('T')[0];
+            const category = document.getElementById('expCategory').value || 'other';
+            const label = document.getElementById('expLabel').value.trim();
+            const amount = parseFloat(document.getElementById('expAmount').value) || 0;
+            const paymentMethod = document.getElementById('expPaymentMethod').value || 'Espèces';
+            const note = document.getElementById('expNote').value.trim();
+
+            if (!label || amount <= 0) {
+                alert('يرجى إدخال وصف المصروف ومبلغ صحيح أكبر من الصفر.');
+                return;
+            }
+
+            if (editingExpenseId !== null) {
+                const idx = operationalExpenses.findIndex(e => e.id === editingExpenseId);
+                if (idx !== -1) {
+                    operationalExpenses[idx] = {
+                        ...operationalExpenses[idx],
+                        date: dateVal,
+                        category,
+                        label,
+                        amount,
+                        paymentMethod,
+                        note
+                    };
+                }
+            } else {
+                operationalExpenses.unshift({
+                    id: Date.now() + Math.random(),
+                    date: dateVal,
+                    category,
+                    label,
+                    amount,
+                    paymentMethod,
+                    note
+                });
+            }
+
+            saveExpensesStorage();
+            resetExpenseForm();
+            renderExpensesTable();
+            if (!document.getElementById('reportsModal').classList.contains('hidden')) {
+                renderReportsModal();
+            }
+        }
+
+        function editExpenseRecord(id) {
+            const exp = operationalExpenses.find(e => e.id === id);
+            if (!exp) return;
+            editingExpenseId = exp.id;
+            document.getElementById('expenseFormTitle').textContent = 'تعديل مصروف تشغيلي:';
+            document.getElementById('btnSaveExpenseLabel').textContent = 'تحديث المصروف';
+            document.getElementById('btnCancelExpenseEdit').classList.remove('hidden');
+            document.getElementById('expDate').value = parseFrenchDateToComparable(exp.date);
+            document.getElementById('expCategory').value = exp.category || 'other';
+            document.getElementById('expLabel').value = exp.label || '';
+            document.getElementById('expAmount').value = exp.amount || 0;
+            document.getElementById('expPaymentMethod').value = exp.paymentMethod || 'Espèces';
+            document.getElementById('expNote').value = exp.note || '';
+            document.getElementById('expLabel').focus();
+        }
+
+        function deleteExpenseRecord(id) {
+            if (!confirm('حذف هذا المصروف التشغيلي نهائياً؟')) return;
+            operationalExpenses = operationalExpenses.filter(e => e.id !== id);
+            saveExpensesStorage();
+            if (editingExpenseId === id) resetExpenseForm();
+            renderExpensesTable();
+            if (!document.getElementById('reportsModal').classList.contains('hidden')) {
+                renderReportsModal();
+            }
+        }
+
+        function getFilteredExpensesList() {
+            const monthVal = document.getElementById('expMonthFilter')?.value || '';
+            const catVal = document.getElementById('expCategoryFilter')?.value || '';
+            const q = (document.getElementById('expSearchInput')?.value || '').trim().toLowerCase();
+
+            return operationalExpenses
+                .filter(e => {
+                    const iso = parseFrenchDateToComparable(e.date);
+                    const matchMonth = !monthVal || iso.startsWith(monthVal);
+                    const matchCat = !catVal || e.category === catVal;
+                    const matchSearch = !q ||
+                        (e.label && e.label.toLowerCase().includes(q)) ||
+                        (e.note && e.note.toLowerCase().includes(q));
+                    return matchMonth && matchCat && matchSearch;
+                })
+                .sort((a, b) => parseFrenchDateToComparable(b.date).localeCompare(parseFrenchDateToComparable(a.date)));
+        }
+
+        function getExpensesTotalForPrefix(prefix = '') {
+            return operationalExpenses.reduce((sum, e) => {
+                const iso = parseFrenchDateToComparable(e.date);
+                if (!prefix || iso.startsWith(prefix)) {
+                    return sum + (Number(e.amount) || 0);
+                }
+                return sum;
+            }, 0);
+        }
+
+        function renderExpensesTable() {
+            const tbody = document.getElementById('expensesTableBody');
+            if (!tbody) return;
+            const list = getFilteredExpensesList();
+            tbody.innerHTML = '';
+
+            if (!list.length) {
+                tbody.innerHTML = `<tr><td colspan="6" class="py-5 text-center text-gray-400 font-bold">لا توجد مصاريف تشغيلية مسجلة ضمن الفلتر الحالي.</td></tr>`;
+            } else {
+                list.forEach(exp => {
+                    const catCfg = EXPENSE_CATEGORIES[exp.category] || EXPENSE_CATEGORIES.other;
+                    tbody.innerHTML += `
+                        <tr class="border-b border-gray-200 hover:bg-gray-50">
+                            <td class="py-2 px-3 font-mono font-bold text-gray-700">${escapeHtml(exp.date)}</td>
+                            <td class="py-2 px-3"><span class="px-2 py-0.5 rounded-full text-[10px] font-black ${catCfg.cls}">${catCfg.label}</span></td>
+                            <td class="py-2 px-3">
+                                <div class="font-black text-gray-900">${escapeHtml(exp.label)}</div>
+                                ${exp.note ? `<div class="text-[10px] text-gray-500">${escapeHtml(exp.note)}</div>` : ''}
+                            </td>
+                            <td class="py-2 px-3 text-center font-bold text-gray-700">${escapeHtml(exp.paymentMethod || 'Espèces')}</td>
+                            <td class="py-2 px-3 text-left font-black text-fuchsia-800" dir="ltr">${Number(exp.amount || 0).toLocaleString('fr-FR')} DA</td>
+                            <td class="py-2 px-3 text-center whitespace-nowrap">
+                                <button onclick="editExpenseRecord(${exp.id})" class="text-blue-600 hover:bg-blue-100 p-1.5 rounded cursor-pointer" title="تعديل"><i class="fas fa-pen"></i></button>
+                                <button onclick="deleteExpenseRecord(${exp.id})" class="text-red-600 hover:bg-red-100 p-1.5 rounded cursor-pointer" title="حذف"><i class="fas fa-trash"></i></button>
+                            </td>
+                        </tr>`;
+                });
+            }
+
+            const filteredSum = list.reduce((s, e) => s + (Number(e.amount) || 0), 0);
+            const curMonthSum = getExpensesTotalForPrefix(getCurrentYearMonthISO());
+            const curYearSum = getExpensesTotalForPrefix(String(new Date().getFullYear()));
+
+            document.getElementById('expFilteredTotal').textContent = `${Math.round(filteredSum).toLocaleString('fr-FR')} DA`;
+            document.getElementById('expCurrentMonthTotal').textContent = `${Math.round(curMonthSum).toLocaleString('fr-FR')} DA`;
+            document.getElementById('expCurrentYearTotal').textContent = `${Math.round(curYearSum).toLocaleString('fr-FR')} DA`;
+            document.getElementById('expFilteredCount').textContent = list.length;
+        }
+
+        function exportExpensesCSV() {
+            const list = getFilteredExpensesList();
+            if (!list.length) {
+                alert('لا توجد مصاريف لتصديرها.');
+                return;
+            }
+            const headers = ['Date', 'Categorie', 'Libelle', 'Mode_Paiement', 'Montant_DA', 'Note'];
+            const rows = list.map(e => [
+                e.date || '',
+                (EXPENSE_CATEGORIES[e.category]?.label || e.category || ''),
+                e.label || '',
+                e.paymentMethod || '',
+                Number(e.amount) || 0,
+                e.note || ''
+            ]);
+            const csv = [headers, ...rows].map(r => r.map(x => `"${String(x).replace(/"/g, '""')}"`).join(';')).join('
+');
+            const blob = new Blob(['﻿' + csv], { type: 'text/csv;charset=utf-8;' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = `dafis_depenses_${new Date().toISOString().split('T')[0]}.csv`;
+            a.click();
+        }
+
         function renderReportsModal() {
             const monthVal = document.getElementById('reportMonthFilter')?.value || '';
             const filteredDocs = savedInvoices.filter(inv => {
@@ -4021,7 +4641,7 @@ ${companySettings.city || 'Tébessa - Algérie'}`;
                 return iso.startsWith(monthVal);
             });
 
-            let totalInvoiced = 0, totalCollected = 0, totalPending = 0, totalProfitPaid = 0;
+            let totalInvoiced = 0, totalCollected = 0, totalPending = 0, totalGrossProfitPaid = 0;
             const itemMap = {};
             const clientMap = {};
 
@@ -4043,7 +4663,7 @@ ${companySettings.city || 'Tébessa - Algérie'}`;
                     const paidAmt = inv.status === 'paid' ? tot : Math.min(tot, Number(inv.remiseVal) || 0);
                     totalCollected += paidAmt;
                     totalPending += Math.max(0, tot - paidAmt);
-                    if (inv.status === 'paid') totalProfitPaid += invProf;
+                    if (inv.status === 'paid') totalGrossProfitPaid += invProf;
 
                     clientMap[cName].total += tot;
                     clientMap[cName].paid += paidAmt;
@@ -4060,7 +4680,7 @@ ${companySettings.city || 'Tébessa - Algérie'}`;
                     totalInvoiced -= tot;
                     if (inv.status === 'paid') {
                         totalCollected -= tot;
-                        totalProfitPaid -= invProf;
+                        totalGrossProfitPaid -= invProf;
                     } else {
                         totalPending = Math.max(0, totalPending - tot);
                     }
@@ -4077,11 +4697,24 @@ ${companySettings.city || 'Tébessa - Algérie'}`;
                 }
             });
 
+            // حساب المصاريف التشغيلية للفترة ومعادلة صافي الربح الحقيقي
+            const periodExpenses = getExpensesTotalForPrefix(monthVal);
+            const netRealProfit = totalGrossProfitPaid - periodExpenses;
+
             document.getElementById('repTotalInvoiced').textContent = `${totalInvoiced.toLocaleString('fr-FR')} DA`;
             document.getElementById('repTotalCollected').textContent = `${totalCollected.toLocaleString('fr-FR')} DA`;
             document.getElementById('repTotalPending').textContent = `${totalPending.toLocaleString('fr-FR')} DA`;
+            document.getElementById('repTotalExpenses').textContent = `${Math.round(periodExpenses).toLocaleString('fr-FR')} DA`;
+
             const repProfEl = document.getElementById('repTotalProfit');
-            if (repProfEl) repProfEl.textContent = `${totalProfitPaid >= 0 ? '+' : ''}${totalProfitPaid.toLocaleString('fr-FR')} DA`;
+            if (repProfEl) {
+                repProfEl.textContent = `${netRealProfit >= 0 ? '+' : ''}${Math.round(netRealProfit).toLocaleString('fr-FR')} DA`;
+                repProfEl.className = `text-lg font-black ${netRealProfit >= 0 ? 'text-emerald-700' : 'text-red-600'}`;
+            }
+            const repNoteEl = document.getElementById('repProfitFormulaNote');
+            if (repNoteEl) {
+                repNoteEl.textContent = `ربح المبيعات (${Math.round(totalGrossProfitPaid).toLocaleString('fr-FR')}) − مصاريف (${Math.round(periodExpenses).toLocaleString('fr-FR')})`;
+            }
 
             const topItems = Object.values(itemMap).sort((a, b) => b.revenue - a.revenue).slice(0, 8);
             const itemsBody = document.getElementById('reportTopItemsBody');
@@ -4116,6 +4749,9 @@ ${companySettings.city || 'Tébessa - Algérie'}`;
             document.getElementById('repSumDebtors').textContent = `${debtorsSum.toLocaleString('fr-FR')} DA`;
             document.getElementById('repSumDebts').textContent = `${debtsSum.toLocaleString('fr-FR')} DA`;
             document.getElementById('repSumPayroll').textContent = `${payrollSum.toLocaleString('fr-FR')} DA`;
+            if (document.getElementById('repSumExpenses')) {
+                document.getElementById('repSumExpenses').textContent = `${Math.round(periodExpenses).toLocaleString('fr-FR')} DA`;
+            }
 
             populateReportChartYears();
             renderMonthlyProfitChart();
@@ -4137,9 +4773,11 @@ ${companySettings.city || 'Tébessa - Algérie'}`;
             const years = new Set([String(new Date().getFullYear())]);
             savedInvoices.forEach(inv => {
                 const iso = parseFrenchDateToComparable(inv.date);
-                if (iso && iso.length >= 4 && /^\d{4}/.test(iso)) {
-                    years.add(iso.slice(0, 4));
-                }
+                if (iso && iso.length >= 4 && /^\d{4}/.test(iso)) years.add(iso.slice(0, 4));
+            });
+            operationalExpenses.forEach(exp => {
+                const iso = parseFrenchDateToComparable(exp.date);
+                if (iso && iso.length >= 4 && /^\d{4}/.test(iso)) years.add(iso.slice(0, 4));
             });
             const sortedYears = Array.from(years).sort((a, b) => b.localeCompare(a));
             sel.innerHTML = sortedYears.map(y => `<option value="${y}">${y}</option>`).join('');
@@ -4155,6 +4793,8 @@ ${companySettings.city || 'Tébessa - Algérie'}`;
                 salesHT: 0,
                 avoirHT: 0,
                 cost: 0,
+                grossProfit: 0,
+                expenses: 0,
                 profit: 0,
                 margin: 0
             }));
@@ -4185,16 +4825,26 @@ ${companySettings.city || 'Tébessa - Algérie'}`;
                     mObj.count += 1;
                     mObj.salesHT += docSales;
                     mObj.cost += docCost;
-                    mObj.profit += docProf;
+                    mObj.grossProfit += docProf;
                 } else if (t === 'avoir') {
                     mObj.avoirHT += docSales;
                     mObj.salesHT -= docSales;
                     mObj.cost -= docCost;
-                    mObj.profit -= docProf;
+                    mObj.grossProfit -= docProf;
                 }
             });
 
+            // دمج المصاريف التشغيلية لكل شهر
+            operationalExpenses.forEach(exp => {
+                const iso = parseFrenchDateToComparable(exp.date);
+                if (!iso || !iso.startsWith(yearStr + '-')) return;
+                const mNum = parseInt(iso.slice(5, 7), 10);
+                if (isNaN(mNum) || mNum < 1 || mNum > 12) return;
+                months[mNum - 1].expenses += (Number(exp.amount) || 0);
+            });
+
             months.forEach(m => {
+                m.profit = m.grossProfit - m.expenses;
                 m.margin = m.salesHT > 0 ? (m.profit / m.salesHT) * 100 : 0;
             });
             return months;
@@ -4207,19 +4857,27 @@ ${companySettings.city || 'Tébessa - Algérie'}`;
             const yearStr = sel.value || String(new Date().getFullYear());
             const mode = document.getElementById('reportChartMode')?.value || 'grouped';
             const legendCost = document.getElementById('legendCostItem');
+            const legendExp = document.getElementById('legendExpensesItem');
             if (legendCost) legendCost.style.display = mode === 'grouped' ? 'flex' : 'none';
+            if (legendExp) legendExp.style.display = mode === 'grouped' ? 'flex' : 'none';
 
             const data = computeMonthlyProfitSeries(yearStr);
             monthlyChartDataCache = data;
 
             const totSales = data.reduce((s, m) => s + m.salesHT, 0);
             const totCost = data.reduce((s, m) => s + m.cost, 0);
+            const totExpenses = data.reduce((s, m) => s + m.expenses, 0);
             const totProfit = data.reduce((s, m) => s + m.profit, 0);
             const avgMargin = totSales > 0 ? (totProfit / totSales) * 100 : 0;
 
             document.getElementById('chartYearSales').textContent = `${Math.round(totSales).toLocaleString('fr-FR')} DA`;
             document.getElementById('chartYearCost').textContent = `${Math.round(totCost).toLocaleString('fr-FR')} DA`;
-            document.getElementById('chartYearProfit').textContent = `${totProfit >= 0 ? '+' : ''}${Math.round(totProfit).toLocaleString('fr-FR')} DA`;
+            if (document.getElementById('chartYearExpenses')) {
+                document.getElementById('chartYearExpenses').textContent = `${Math.round(totExpenses).toLocaleString('fr-FR')} DA`;
+            }
+            const yrProfEl = document.getElementById('chartYearProfit');
+            yrProfEl.textContent = `${totProfit >= 0 ? '+' : ''}${Math.round(totProfit).toLocaleString('fr-FR')} DA`;
+            yrProfEl.className = `text-sm sm:text-base font-black ${totProfit >= 0 ? 'text-emerald-800' : 'text-red-600'}`;
             document.getElementById('chartYearMargin').textContent = `${avgMargin.toFixed(1)}%`;
 
             // تحديث الجدول التفصيلي للأشهر الـ 12
@@ -4232,6 +4890,7 @@ ${companySettings.city || 'Tébessa - Algérie'}`;
                         <td class="py-2 px-3 text-left font-bold text-blue-700" dir="ltr">${Math.round(m.salesHT).toLocaleString('fr-FR')} DA</td>
                         <td class="py-2 px-3 text-left font-bold text-purple-700" dir="ltr">${m.avoirHT > 0 ? '-' + Math.round(m.avoirHT).toLocaleString('fr-FR') + ' DA' : '0 DA'}</td>
                         <td class="py-2 px-3 text-left font-bold text-amber-700" dir="ltr">${Math.round(m.cost).toLocaleString('fr-FR')} DA</td>
+                        <td class="py-2 px-3 text-left font-bold text-fuchsia-800" dir="ltr">${Math.round(m.expenses).toLocaleString('fr-FR')} DA</td>
                         <td class="py-2 px-3 text-left font-black ${m.profit >= 0 ? 'text-emerald-700' : 'text-red-600'}" dir="ltr">${m.profit >= 0 ? '+' : ''}${Math.round(m.profit).toLocaleString('fr-FR')} DA</td>
                         <td class="py-2 px-3 text-center font-black ${m.margin >= 0 ? 'text-emerald-700' : 'text-red-600'}" dir="ltr">${m.margin.toFixed(1)}%</td>
                     </tr>
@@ -4267,7 +4926,7 @@ ${companySettings.city || 'Tébessa - Algérie'}`;
             let minVal = 0;
             data.forEach(m => {
                 if (mode === 'grouped') {
-                    maxVal = Math.max(maxVal, m.salesHT, m.cost, m.profit);
+                    maxVal = Math.max(maxVal, m.salesHT, m.cost, m.expenses, m.profit);
                     minVal = Math.min(minVal, m.profit, 0);
                 } else {
                     maxVal = Math.max(maxVal, m.profit);
@@ -4318,8 +4977,8 @@ ${companySettings.city || 'Tébessa - Algérie'}`;
                 monthlyChartBarRegions.push({ x1: gx, x2: gx + groupW, data: m });
 
                 if (mode === 'grouped') {
-                    const barW = Math.max(4, Math.min(14, (groupW - 8) / 3));
-                    const totalBarsW = barW * 3 + 4;
+                    const barW = Math.max(3, Math.min(11, (groupW - 10) / 4));
+                    const totalBarsW = barW * 4 + 6;
                     const startX = gx + (groupW - totalBarsW) / 2;
 
                     const drawBar = (bx, val, color) => {
@@ -4330,8 +4989,9 @@ ${companySettings.city || 'Tébessa - Algérie'}`;
                     };
 
                     drawBar(startX, m.salesHT, '#2563eb');
-                    drawBar(startX + barW + 2, m.cost, '#f59e0b');
-                    drawBar(startX + (barW + 2) * 2, m.profit, m.profit >= 0 ? '#10b981' : '#ef4444');
+                    drawBar(startX + (barW + 2), m.cost, '#f59e0b');
+                    drawBar(startX + (barW + 2) * 2, m.expenses, '#c026d3');
+                    drawBar(startX + (barW + 2) * 3, m.profit, m.profit >= 0 ? '#10b981' : '#ef4444');
                 } else {
                     const barW = Math.max(8, Math.min(26, groupW * 0.55));
                     const bx = gx + (groupW - barW) / 2;
@@ -4366,12 +5026,13 @@ ${companySettings.city || 'Tébessa - Algérie'}`;
                         <div class="font-black text-amber-300 border-b border-gray-700 pb-1 mb-1">${d.label} (${d.count} فاتورة)</div>
                         <div>المبيعات (HT): <span class="font-black text-blue-300" dir="ltr">${Math.round(d.salesHT).toLocaleString('fr-FR')} DA</span></div>
                         ${d.avoirHT > 0 ? `<div>المرتجعات (Avoir): <span class="font-black text-purple-300" dir="ltr">-${Math.round(d.avoirHT).toLocaleString('fr-FR')} DA</span></div>` : ''}
-                        <div>التكلفة: <span class="font-black text-amber-200" dir="ltr">${Math.round(d.cost).toLocaleString('fr-FR')} DA</span></div>
-                        <div>صافي الربح: <span class="font-black ${d.profit >= 0 ? 'text-emerald-400' : 'text-red-400'}" dir="ltr">${d.profit >= 0 ? '+' : ''}${Math.round(d.profit).toLocaleString('fr-FR')} DA (${d.margin.toFixed(1)}%)</span></div>
+                        <div>تكلفة السلع: <span class="font-black text-amber-200" dir="ltr">${Math.round(d.cost).toLocaleString('fr-FR')} DA</span></div>
+                        <div>المصاريف التشغيلية: <span class="font-black text-fuchsia-300" dir="ltr">-${Math.round(d.expenses).toLocaleString('fr-FR')} DA</span></div>
+                        <div>صافي الربح الحقيقي: <span class="font-black ${d.profit >= 0 ? 'text-emerald-400' : 'text-red-400'}" dir="ltr">${d.profit >= 0 ? '+' : ''}${Math.round(d.profit).toLocaleString('fr-FR')} DA (${d.margin.toFixed(1)}%)</span></div>
                     `;
                     tip.classList.remove('hidden');
-                    const leftPos = Math.min(cRect.width - 210, Math.max(8, relX - 90));
-                    const topPos = Math.max(8, relY - 95);
+                    const leftPos = Math.min(cRect.width - 225, Math.max(8, relX - 100));
+                    const topPos = Math.max(8, relY - 110);
                     tip.style.left = leftPos + 'px';
                     tip.style.top = topPos + 'px';
                 };
@@ -4387,21 +5048,23 @@ ${companySettings.city || 'Tébessa - Algérie'}`;
         function exportMonthlyProfitCSV() {
             const yearStr = document.getElementById('reportChartYearSelect')?.value || String(new Date().getFullYear());
             const data = computeMonthlyProfitSeries(yearStr);
-            const headers = ['Mois', 'Nb_Factures', 'Ventes_HT', 'Avoirs_HT', 'Cout_Achat', 'Benefice_Net', 'Marge_Pct'];
+            const headers = ['Mois', 'Nb_Factures', 'Ventes_HT', 'Avoirs_HT', 'Cout_Achat', 'Depenses_Operationnelles', 'Benefice_Net_Reel', 'Marge_Reelle_Pct'];
             const rows = data.map(m => [
                 m.label,
                 m.count,
                 Math.round(m.salesHT),
                 Math.round(m.avoirHT),
                 Math.round(m.cost),
+                Math.round(m.expenses),
                 Math.round(m.profit),
                 m.margin.toFixed(2) + '%'
             ]);
-            const csv = [headers, ...rows].map(r => r.map(x => `"${String(x).replace(/"/g, '""')}"`).join(';')).join('\n');
-            const blob = new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8;' });
+            const csv = [headers, ...rows].map(r => r.map(x => `"${String(x).replace(/"/g, '""')}"`).join(';')).join('
+');
+            const blob = new Blob(['﻿' + csv], { type: 'text/csv;charset=utf-8;' });
             const a = document.createElement('a');
             a.href = URL.createObjectURL(blob);
-            a.download = `dafis_profits_mensuels_${yearStr}.csv`;
+            a.download = `dafis_profits_reels_mensuels_${yearStr}.csv`;
             a.click();
         }
 
@@ -4412,12 +5075,15 @@ ${companySettings.city || 'Tébessa - Algérie'}`;
                 ['Total Invoiced TTC', document.getElementById('repTotalInvoiced').textContent],
                 ['Total Collected', document.getElementById('repTotalCollected').textContent],
                 ['Total Pending', document.getElementById('repTotalPending').textContent],
+                ['Operational Expenses', document.getElementById('repTotalExpenses').textContent],
+                ['Net Real Profit', document.getElementById('repTotalProfit').textContent],
                 ['Debtors Balance', document.getElementById('repSumDebtors').textContent],
                 ['Debts Balance', document.getElementById('repSumDebts').textContent],
                 ['Net Payroll Due', document.getElementById('repSumPayroll').textContent]
             ].map(r => r.map(x => `"${String(x).replace(/"/g, '""')}"`).join(';'));
 
-            const blob = new Blob(['\ufeff' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+            const blob = new Blob(['﻿' + lines.join('
+')], { type: 'text/csv;charset=utf-8;' });
             const a = document.createElement('a');
             a.href = URL.createObjectURL(blob);
             a.download = `dafis_report_${monthVal}_${new Date().toISOString().split('T')[0]}.csv`;
@@ -4448,7 +5114,8 @@ ${companySettings.city || 'Tébessa - Algérie'}`;
                 docCounters,
                 companyDebts,
                 employeeRecords,
-                companyDebtors
+                companyDebtors,
+                operationalExpenses
             };
             const a = document.createElement('a');
             a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }));
@@ -4459,7 +5126,7 @@ ${companySettings.city || 'Tébessa - Algérie'}`;
 
         function validateImportPayload(d) {
             if (!d || typeof d !== 'object' || Array.isArray(d)) return 'الملف ليس كائن JSON صالحاً.';
-            const hasAnyKnownKey = ['companySettings', 'catalog', 'history', 'clients', 'docCounters', 'companyDebts', 'employeeRecords', 'companyDebtors']
+            const hasAnyKnownKey = ['companySettings', 'catalog', 'history', 'clients', 'docCounters', 'companyDebts', 'employeeRecords', 'companyDebtors', 'operationalExpenses']
                 .some(k => Object.prototype.hasOwnProperty.call(d, k));
             if (!hasAnyKnownKey) return 'الملف لا يحتوي على بيانات نظام DAFIS المعروفة.';
             if (d.catalog !== undefined && !Array.isArray(d.catalog)) return 'حقل الكتالوج غير صالح.';
@@ -4492,7 +5159,8 @@ ${companySettings.city || 'Tébessa - Algérie'}`;
                             docCounters,
                             companyDebts,
                             employeeRecords,
-                            companyDebtors
+                            companyDebtors,
+                            operationalExpenses
                         }));
                     } catch (err) {}
 
@@ -4524,6 +5192,7 @@ ${companySettings.city || 'Tébessa - Algérie'}`;
                     if (Array.isArray(d.companyDebts)) { companyDebts = d.companyDebts; saveDebtsStorage(); }
                     if (Array.isArray(d.employeeRecords)) { employeeRecords = d.employeeRecords; savePayrollStorage(); }
                     if (Array.isArray(d.companyDebtors)) { companyDebtors = d.companyDebtors; saveDebtorsStorage(); }
+                    if (Array.isArray(d.operationalExpenses)) { operationalExpenses = d.operationalExpenses; saveExpensesStorage(); }
 
                     selectedHistoryIds.clear();
                     clearDraft();
@@ -4874,6 +5543,7 @@ ${companySettings.city || 'Tébessa - Algérie'}`;
                     tr.innerHTML = `
                         <td class="border-r border-gray-200 px-1.5">
                             <textarea rows="1" oninput="handleDesignationInput(${item.id},this)" onfocus="showCatalogAutocomplete(${item.id},this)" placeholder="Article..." class="item-des-input w-full font-bold text-gray-800 bg-transparent outline-none">${escapeHtml(item.name)}</textarea>
+                            <input type="text" value="${escapeHtml(item.sn || '')}" oninput="updateItemText(${item.id},'sn',this.value)" placeholder="N° Série / Garantie (S/N)..." class="item-sn-input w-full bg-transparent outline-none ${item.sn ? '' : 'no-print'}">
                         </td>
                         ${unitCellHtml}
                         <td class="border-r border-gray-200 text-center px-0.5">
@@ -4894,6 +5564,9 @@ ${companySettings.city || 'Tébessa - Algérie'}`;
             }
 
             calculateTotals();
+            if (window.innerWidth < 768 && mobileEditorMode === 'cards') {
+                renderMobileCardEditor();
+            }
             requestAnimationFrame(checkPageOverflow);
         }
 
@@ -4934,7 +5607,12 @@ ${companySettings.city || 'Tébessa - Algérie'}`;
             const remiseVal = remiseChecked ? (parseFloat(document.getElementById('remiseInput').value) || 0) : 0;
 
             const totalTTC = Math.max(0, subTotal + totalFrais + tvaAmount - priceHelperVal + timbreVal);
-            const netAPayer = Math.max(0, totalTTC - remiseVal);
+            const retenueChecked = document.getElementById('chkToggleRetenue') ? document.getElementById('chkToggleRetenue').checked : true;
+            const retenueRate = retenueChecked ? (parseFloat(document.getElementById('retenueRateInput')?.value || 0) || 0) : 0;
+            const retenueAmount = totalTTC * (retenueRate / 100);
+            const valRetEl = document.getElementById('valRetenue');
+            if (valRetEl) valRetEl.innerText = retenueRate > 0 ? `-${retenueAmount.toLocaleString('fr-FR')} ${currentCurrency}` : `0 ${currentCurrency}`;
+            const netAPayer = Math.max(0, totalTTC - retenueAmount - remiseVal);
 
             currentTotalTTC = totalTTC;
             currentNetAPayer = netAPayer;
@@ -4994,6 +5672,7 @@ ${companySettings.city || 'Tébessa - Algérie'}`;
         function resetInvoiceForm() {
             if (!confirm('تفريغ النموذج والبدء بوثيقة جديدة؟')) return;
             editingDocId = null;
+            currentSourceDocId = null;
             invoiceItems = [];
             extraCharges = [];
             paymentHistory = [];
@@ -5011,6 +5690,13 @@ ${companySettings.city || 'Tébessa - Algérie'}`;
             if (document.getElementById('avoirOrigNum')) document.getElementById('avoirOrigNum').value = '';
             if (document.getElementById('avoirOrigDate')) document.getElementById('avoirOrigDate').value = '';
             if (document.getElementById('avoirReason')) document.getElementById('avoirReason').value = 'Retour marchandise / Régularisation';
+            if (document.getElementById('intervDate')) document.getElementById('intervDate').value = '';
+            if (document.getElementById('intervTechnician')) document.getElementById('intervTechnician').value = '';
+            if (document.getElementById('intervEquipment')) document.getElementById('intervEquipment').value = '';
+            if (document.getElementById('intervSerial')) document.getElementById('intervSerial').value = '';
+            if (document.getElementById('intervIssue')) document.getElementById('intervIssue').value = '';
+            if (document.getElementById('intervWork')) document.getElementById('intervWork').value = '';
+            if (document.getElementById('retenueRateInput')) document.getElementById('retenueRateInput').value = '0';
             document.getElementById('amountInWords').value = '';
             document.getElementById('priceHelperInput').value = '0';
             document.getElementById('timbreInput').value = '0';
@@ -5027,6 +5713,7 @@ ${companySettings.city || 'Tébessa - Algérie'}`;
 
         function duplicateCurrentInvoice() {
             editingDocId = null;
+            currentSourceDocId = null;
             const nextNum = getNextDocNumber(docType);
             document.getElementById('invoiceNum').value = nextNum;
             document.getElementById('invoiceDate').value = new Date().toLocaleDateString('fr-FR');
@@ -5075,6 +5762,13 @@ ${companySettings.city || 'Tébessa - Algérie'}`;
                 avoirOrigNum: document.getElementById('avoirOrigNum') ? document.getElementById('avoirOrigNum').value.trim() : '',
                 avoirOrigDate: document.getElementById('avoirOrigDate') ? document.getElementById('avoirOrigDate').value.trim() : '',
                 avoirReason: document.getElementById('avoirReason') ? document.getElementById('avoirReason').value.trim() : '',
+                intervDate: document.getElementById('intervDate') ? document.getElementById('intervDate').value.trim() : '',
+                intervTechnician: document.getElementById('intervTechnician') ? document.getElementById('intervTechnician').value.trim() : '',
+                intervEquipment: document.getElementById('intervEquipment') ? document.getElementById('intervEquipment').value.trim() : '',
+                intervSerial: document.getElementById('intervSerial') ? document.getElementById('intervSerial').value.trim() : '',
+                intervIssue: document.getElementById('intervIssue') ? document.getElementById('intervIssue').value.trim() : '',
+                intervWork: document.getElementById('intervWork') ? document.getElementById('intervWork').value.trim() : '',
+                retenueRate: parseFloat(document.getElementById('retenueRateInput')?.value || 0) || 0,
                 client,
                 clientAddress: document.getElementById('clientAddress').value.trim(),
                 clientNif: document.getElementById('clientNif').value.trim(),
@@ -5100,16 +5794,16 @@ ${companySettings.city || 'Tébessa - Algérie'}`;
                 profit: isBL ? 0 : currentTotalProfit
             };
 
+            const effectiveSourceId = currentSourceDocId || (editingDocId ? (savedInvoices.find(i => i.id === editingDocId)?.sourceDocId || null) : null);
+            const alreadyDeductedInSource = (docType === 'facture') && isSourceStockAlreadyDeducted(effectiveSourceId);
+
             if (editingDocId) {
                 const idx = savedInvoices.findIndex(i => i.id === editingDocId);
                 if (idx !== -1) {
                     const oldRec = savedInvoices[idx];
-                    if (syncStockOnSave) {
-                        if (oldRec.docType === 'facture' || oldRec.docType === 'bl') {
-                            applyStockDeltaForItems(oldRec.itemsSnapshot, +1);
-                        } else if (oldRec.docType === 'avoir') {
-                            applyStockDeltaForItems(oldRec.itemsSnapshot, -1);
-                        }
+                    const prevDelta = Number(oldRec.appliedStockDelta) || 0;
+                    if (prevDelta !== 0) {
+                        applyStockDeltaForItems(oldRec.itemsSnapshot, -prevDelta);
                     }
                     if (oldRec.status === 'cancelled') {
                         docRecord.status = 'cancelled';
@@ -5136,13 +5830,24 @@ ${companySettings.city || 'Tébessa - Algérie'}`;
                 }
             }
 
+            let newDelta = 0;
             if (syncStockOnSave) {
-                if (docType === 'facture' || docType === 'bl') {
-                    applyStockDeltaForItems(itemsSnapshot, -1);
+                if (docType === 'bl') {
+                    newDelta = -1;
+                } else if (docType === 'facture') {
+                    newDelta = alreadyDeductedInSource ? 0 : -1;
                 } else if (docType === 'avoir') {
-                    applyStockDeltaForItems(itemsSnapshot, +1);
+                    newDelta = +1;
                 }
             }
+
+            if (newDelta !== 0) {
+                applyStockDeltaForItems(itemsSnapshot, newDelta);
+            }
+
+            docRecord.sourceDocId = effectiveSourceId;
+            docRecord.appliedStockDelta = newDelta;
+            docRecord.stockDeducted = (newDelta === -1) || alreadyDeductedInSource;
 
             localStorage.setItem('dafis_history', JSON.stringify(savedInvoices));
 
@@ -5151,6 +5856,7 @@ ${companySettings.city || 'Tébessa - Algérie'}`;
             checkBackupReminder();
 
             editingDocId = null;
+            currentSourceDocId = null;
             docNumDrafts[docType] = null;
             clearDraft();
             document.getElementById('invoiceNum').value = getNextDocNumber(docType);
@@ -5294,7 +6000,7 @@ ${companySettings.city || 'Tébessa - Algérie'}`;
             tbody.innerHTML = '';
 
             let totalRev = 0, paidCount = 0, unpaidCount = 0, totalProfitPaid = 0;
-            let cntFac = 0, cntPro = 0, cntAv = 0, cntBl = 0, cntAtt = 0;
+            let cntFac = 0, cntPro = 0, cntAv = 0, cntBl = 0, cntAtt = 0, cntInt = 0;
 
             savedInvoices.forEach(inv => {
                 const t = inv.docType || (inv.isProforma ? 'proforma' : 'facture');
@@ -5302,7 +6008,7 @@ ${companySettings.city || 'Tébessa - Algérie'}`;
                 else if (t === 'proforma') cntPro++;
                 else if (t === 'avoir') cntAv++;
                 else if (t === 'bl') cntBl++;
-                else if (t === 'attachement') cntAtt++;
+                else if (t === 'attachement') cntAtt++; else if (t === 'intervention') cntInt++;
 
                 const invProf = inv.profit !== undefined
                     ? Number(inv.profit) || 0
@@ -5368,7 +6074,11 @@ ${companySettings.city || 'Tébessa - Algérie'}`;
                                 </select>
                             </td>
                             <td class="py-3 px-4 text-center whitespace-nowrap">
+                                ${t === 'proforma' ? `<button onclick="convertSavedDocument(${inv.id},'bl')" class="bg-emerald-700 hover:bg-emerald-800 text-white px-2 py-1 rounded text-[11px] font-bold cursor-pointer" title="تحويل إلى وصل تسليم BL">→ BL</button> <button onclick="convertSavedDocument(${inv.id},'facture')" class="bg-red-600 hover:bg-red-700 text-white px-2 py-1 rounded text-[11px] font-bold cursor-pointer" title="تحويل إلى فاتورة Facture">→ FAC</button> ` : ''}
+                                ${t === 'bl' ? `<button onclick="convertSavedDocument(${inv.id},'facture')" class="bg-red-600 hover:bg-red-700 text-white px-2 py-1 rounded text-[11px] font-bold cursor-pointer" title="تحويل إلى فاتورة واسترجاع الأسعار من الكتالوج">→ Facture</button> ` : ''}
+                                ${t === 'facture' ? `<button onclick="convertSavedDocument(${inv.id},'avoir')" class="bg-purple-700 hover:bg-purple-800 text-white px-2 py-1 rounded text-[11px] font-bold cursor-pointer" title="إنشاء فاتورة استدراك Avoir">→ Avoir</button> ` : ''}
                                 <button onclick="loadInvoiceFromHistory(${inv.id})" class="bg-blue-600 hover:bg-blue-700 text-white px-2.5 py-1 rounded text-xs font-bold cursor-pointer" title="فتح الوثيقة للتعديل"><i class="fas fa-folder-open"></i> فتح</button>
+                                <button onclick="sendSavedDocViaWhatsAppById(${inv.id})" class="bg-emerald-600 hover:bg-emerald-700 text-white px-2 py-1 rounded text-xs font-bold cursor-pointer" title="إرسال عبر واتساب"><i class="fab fa-whatsapp"></i></button>
                                 <button onclick="deleteInvoice(${inv.id})" class="text-red-500 hover:bg-red-100 p-1.5 rounded cursor-pointer" title="حذف"><i class="fas fa-trash"></i></button>
                             </td>
                         </tr>`;
@@ -5377,7 +6087,7 @@ ${companySettings.city || 'Tébessa - Algérie'}`;
 
             document.getElementById('statTotalInvoices').innerText = savedInvoices.length;
             const bd = document.getElementById('statDocBreakdown');
-            if (bd) bd.innerText = `FAC:${cntFac} | PRO:${cntPro} | AV:${cntAv} | BL:${cntBl} | ATT:${cntAtt}`;
+            if (bd) bd.innerText = `FAC:${cntFac} | PRO:${cntPro} | AV:${cntAv} | BL:${cntBl} | ATT:${cntAtt} | INT:${cntInt}`;
             document.getElementById('statPaid').innerText = paidCount;
             document.getElementById('statUnpaid').innerText = unpaidCount;
             document.getElementById('statTotalRevenue').innerText = `${totalRev.toLocaleString('fr-FR')} DA`;
@@ -5400,6 +6110,7 @@ ${companySettings.city || 'Tébessa - Algérie'}`;
             if (!inv) return;
 
             editingDocId = inv.id;
+            currentSourceDocId = inv.sourceDocId || null;
             docType = inv.docType || (inv.isProforma ? 'proforma' : 'facture');
 
             document.getElementById('invoiceNum').value = inv.num;
@@ -5411,6 +6122,13 @@ ${companySettings.city || 'Tébessa - Algérie'}`;
             if (document.getElementById('avoirOrigNum')) document.getElementById('avoirOrigNum').value = inv.avoirOrigNum || '';
             if (document.getElementById('avoirOrigDate')) document.getElementById('avoirOrigDate').value = inv.avoirOrigDate || '';
             if (document.getElementById('avoirReason')) document.getElementById('avoirReason').value = inv.avoirReason || 'Retour marchandise / Régularisation';
+            if (document.getElementById('intervDate')) document.getElementById('intervDate').value = inv.intervDate || '';
+            if (document.getElementById('intervTechnician')) document.getElementById('intervTechnician').value = inv.intervTechnician || '';
+            if (document.getElementById('intervEquipment')) document.getElementById('intervEquipment').value = inv.intervEquipment || '';
+            if (document.getElementById('intervSerial')) document.getElementById('intervSerial').value = inv.intervSerial || '';
+            if (document.getElementById('intervIssue')) document.getElementById('intervIssue').value = inv.intervIssue || '';
+            if (document.getElementById('intervWork')) document.getElementById('intervWork').value = inv.intervWork || '';
+            if (document.getElementById('retenueRateInput')) document.getElementById('retenueRateInput').value = inv.retenueRate || 0;
 
             document.getElementById('clientName').value = inv.client;
             document.getElementById('clientAddress').value = inv.clientAddress || '';
@@ -5455,7 +6173,12 @@ ${companySettings.city || 'Tébessa - Algérie'}`;
         }
 
         function deleteInvoice(id) {
-            if (!confirm('حذف هذه الوثيقة؟')) return;
+            const inv = savedInvoices.find(i => i.id === id);
+            if (!inv || !confirm('حذف هذه الوثيقة؟')) return;
+            const delta = Number(inv.appliedStockDelta) || 0;
+            if (delta !== 0) {
+                applyStockDeltaForItems(inv.itemsSnapshot, -delta);
+            }
             selectedHistoryIds.delete(id);
             savedInvoices = savedInvoices.filter(i => i.id !== id);
             localStorage.setItem('dafis_history', JSON.stringify(savedInvoices));
@@ -5620,6 +6343,301 @@ ${companySettings.city || 'Tébessa - Algérie'}`;
             });
         }
 
+        // ================= محرك تعدد الصفحات التلقائي للطباعة و PDF (Page X/Y + Report / À reporter) =================
+        function buildStaticPrintRowHtml(item, idx, isBL) {
+            const bg = idx % 2 === 0 ? 'bg-white' : 'bg-gray-50';
+            const total = (Number(item.qty) || 0) * (Number(item.price) || 0);
+            const snHtml = (showSerialCol && item.sn && item.sn.trim())
+                ? `<div style="font-family:monospace;font-size:7.5px;color:#475569;font-weight:700;margin-top:1px;">S/N: ${escapeHtml(item.sn.trim())}</div>`
+                : '';
+            const unitCell = showUnitCol
+                ? `<td class="unit-col border-r border-gray-200 text-center px-1 font-bold text-gray-700">${escapeHtml(item.unit || 'U')}</td>`
+                : '';
+            const priceCells = isBL ? '' : `
+                <td class="price-col border-r border-gray-200 text-right px-1.5 font-bold text-gray-900 whitespace-nowrap">${Number(item.price || 0).toLocaleString('fr-FR')}</td>
+                <td class="price-col text-right font-black text-gray-900 item-total px-1.5 whitespace-nowrap">${total.toLocaleString('fr-FR')}</td>`;
+            return `<tr class="${bg} border-b border-gray-200">
+                <td class="border-r border-gray-200 px-1.5 font-bold text-gray-800" style="white-space:pre-wrap;word-break:break-word;">${escapeHtml(item.name || '')}${snHtml}</td>
+                ${unitCell}
+                <td class="border-r border-gray-200 text-center px-1 font-bold text-gray-800">${Number(item.qty || 0)}</td>
+                ${priceCells}
+            </tr>`;
+        }
+
+        function buildReportCarryRowHtml(labelText, amountVal, isBL) {
+            const leftSpan = 2 + (showUnitCol ? 1 : 0);
+            if (isBL) {
+                return `<tr class="report-carry-row">
+                    <td colspan="${leftSpan}" class="px-2 text-right uppercase text-[8.5px]">${labelText}</td>
+                </tr>`;
+            }
+            return `<tr class="report-carry-row">
+                <td colspan="${leftSpan}" class="border-r border-gray-300 px-2 text-right uppercase text-[8.5px]">${labelText}</td>
+                <td colspan="2" class="px-2 text-right whitespace-nowrap text-[9px]">${Math.round(amountVal).toLocaleString('fr-FR')} ${escapeHtml(currentCurrency)}</td>
+            </tr>`;
+        }
+
+        function freezeFormValuesInClone(rootEl) {
+            rootEl.querySelectorAll('.no-print').forEach(el => el.remove());
+            const fields = rootEl.querySelectorAll('input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]), textarea, select');
+            fields.forEach(field => {
+                const span = document.createElement('span');
+                let textVal = '';
+                if (field.tagName === 'SELECT') {
+                    textVal = field.options[field.selectedIndex]?.text || '';
+                } else {
+                    textVal = field.value || '';
+                }
+                span.textContent = textVal;
+                span.className = field.className;
+                span.style.display = field.tagName === 'TEXTAREA' ? 'block' : 'inline-block';
+                span.style.whiteSpace = field.tagName === 'TEXTAREA' ? 'pre-wrap' : 'nowrap';
+                span.style.wordBreak = 'break-word';
+                span.style.minHeight = '10px';
+                if (field.tagName === 'TEXTAREA') span.style.width = '100%';
+                field.parentNode.replaceChild(span, field);
+            });
+        }
+
+        function syncQrToClone(srcRoot, dstRoot) {
+            const srcQr = srcRoot.querySelector('#qrcode-maps');
+            const dstQr = dstRoot.querySelector('#qrcode-maps');
+            if (!srcQr || !dstQr) return;
+            dstQr.innerHTML = '';
+            const srcCanvas = srcQr.querySelector('canvas');
+            const srcImg = srcQr.querySelector('img');
+            const img = document.createElement('img');
+            img.style.width = '92px';
+            img.style.height = '92px';
+            img.style.display = 'block';
+            if (srcCanvas && typeof srcCanvas.toDataURL === 'function') {
+                img.src = srcCanvas.toDataURL('image/png');
+                dstQr.appendChild(img);
+            } else if (srcImg && srcImg.src) {
+                img.src = srcImg.src;
+                dstQr.appendChild(img);
+            }
+        }
+
+        function buildPaginatedPrintView() {
+            restoreSinglePageEditor();
+            const container = document.getElementById('invoice-container');
+            const srcPage = document.getElementById('pageA4Root');
+            if (!container || !srcPage) return;
+
+            const isBL = isNoPriceDoc();
+            const activeItems = invoiceItems.filter(it => (it.name && it.name.trim()) || (Number(it.qty) || 0) > 0 || (Number(it.price) || 0) > 0);
+            const itemsToPaginate = activeItems.length ? activeItems : invoiceItems;
+
+            const cleanTemplate = srcPage.cloneNode(true);
+            cleanTemplate.removeAttribute('id');
+            freezeFormValuesInClone(cleanTemplate);
+            syncQrToClone(srcPage, cleanTemplate);
+
+            cleanTemplate.querySelectorAll('[id]').forEach(el => {
+                if (el.id !== 'invoiceTableBody') {
+                    el.setAttribute('data-orig-id', el.id);
+                    el.removeAttribute('id');
+                }
+            });
+
+            const measureHost = document.createElement('div');
+            measureHost.style.cssText = 'position:fixed;left:-9999px;top:0;width:794px;visibility:hidden;pointer-events:none;z-index:-1;';
+            document.body.appendChild(measureHost);
+
+            const measurePage = cleanTemplate.cloneNode(true);
+            measurePage.style.height = 'auto';
+            measurePage.style.minHeight = '0';
+            measurePage.style.overflow = 'visible';
+            const mTbody = measurePage.querySelector('#invoiceTableBody');
+            mTbody.innerHTML = itemsToPaginate.map((it, idx) => buildStaticPrintRowHtml(it, idx, isBL)).join('');
+            measureHost.appendChild(measurePage);
+
+            const PAGE_H = 1123;
+            const csPage = window.getComputedStyle(measurePage);
+            const padV = (parseFloat(csPage.paddingTop) || 0) + (parseFloat(csPage.paddingBottom) || 0);
+            const innerAvailH = PAGE_H - padV - 6;
+
+            const mTable = mTbody.closest('table');
+            const mTheadH = mTable && mTable.querySelector('thead') ? mTable.querySelector('thead').offsetHeight : 22;
+            const mBottomH = measurePage.firstElementChild.lastElementChild.offsetHeight || 220;
+            const mFooterOnlyH = measurePage.firstElementChild.lastElementChild.lastElementChild
+                ? measurePage.firstElementChild.lastElementChild.lastElementChild.offsetHeight + 10
+                : 55;
+
+            let firstHeaderH = 0;
+            Array.from(measurePage.firstElementChild.children).forEach(ch => {
+                if (ch !== measurePage.firstElementChild.lastElementChild && !ch.querySelector('table')) {
+                    firstHeaderH += ch.offsetHeight + 4;
+                }
+            });
+
+            const rowHeights = Array.from(mTbody.querySelectorAll('tr')).map(tr => Math.max(14, tr.offsetHeight));
+
+            mTbody.innerHTML = buildReportCarryRowHtml('À reporter', 100000, isBL);
+            const carryRowH = Math.max(20, mTbody.querySelector('tr')?.offsetHeight || 22);
+            const contHeaderH = 54;
+
+            document.body.removeChild(measureHost);
+
+            const pagesPlan = [];
+            let cursor = 0;
+            let runningHT = 0;
+            let pageIndex = 0;
+
+            while (cursor < itemsToPaginate.length || pageIndex === 0) {
+                const isFirst = pageIndex === 0;
+                const hdrH = isFirst ? firstHeaderH : contHeaderH;
+                const prevReportHT = runningHT;
+                const topCarryH = isFirst ? 0 : carryRowH;
+
+                const remainingRowsH = rowHeights.slice(cursor).reduce((s, h) => s + h, 0);
+                const maxBodyIfFinal = innerAvailH - hdrH - mTheadH - topCarryH - mBottomH;
+
+                if (remainingRowsH <= maxBodyIfFinal) {
+                    const sliceItems = itemsToPaginate.slice(cursor);
+                    const sliceSum = sliceItems.reduce((s, it) => s + ((Number(it.qty) || 0) * (Number(it.price) || 0)), 0);
+                    runningHT += sliceSum;
+                    pagesPlan.push({
+                        isFirst,
+                        isLast: true,
+                        items: sliceItems,
+                        startIdx: cursor,
+                        reportIn: isFirst ? null : prevReportHT,
+                        aReporterOut: null
+                    });
+                    cursor = itemsToPaginate.length;
+                    break;
+                } else {
+                    const maxBodyWithCarry = innerAvailH - hdrH - mTheadH - topCarryH - carryRowH - mFooterOnlyH;
+                    let usedH = 0;
+                    let endCursor = cursor;
+                    while (endCursor < itemsToPaginate.length) {
+                        const rh = rowHeights[endCursor];
+                        if (usedH + rh > maxBodyWithCarry && endCursor > cursor) break;
+                        usedH += rh;
+                        runningHT += (Number(itemsToPaginate[endCursor].qty) || 0) * (Number(itemsToPaginate[endCursor].price) || 0);
+                        endCursor++;
+                    }
+                    if (endCursor === cursor && cursor < itemsToPaginate.length) {
+                        runningHT += (Number(itemsToPaginate[cursor].qty) || 0) * (Number(itemsToPaginate[cursor].price) || 0);
+                        endCursor = cursor + 1;
+                    }
+                    pagesPlan.push({
+                        isFirst,
+                        isLast: false,
+                        items: itemsToPaginate.slice(cursor, endCursor),
+                        startIdx: cursor,
+                        reportIn: isFirst ? null : prevReportHT,
+                        aReporterOut: runningHT
+                    });
+                    cursor = endCursor;
+                    pageIndex++;
+                }
+            }
+
+            const totalPages = pagesPlan.length;
+            const docTitleText = document.getElementById('invoiceTitle')?.innerText || 'DOCUMENT';
+            const docNumText = document.getElementById('invoiceNum')?.value || '';
+            const docDateText = document.getElementById('invoiceDate')?.value || '';
+            const clientNameText = document.getElementById('clientName')?.value || '';
+            const logoSrc = document.getElementById('companyLogoImg')?.src || './logo.jpg';
+
+            srcPage.classList.add('paginated-source-hidden');
+
+            pagesPlan.forEach((plan, pIdx) => {
+                const pageNum = pIdx + 1;
+                const pageEl = cleanTemplate.cloneNode(true);
+                pageEl.classList.add('generated-print-page');
+                pageEl.style.height = '1123px';
+                pageEl.style.overflow = 'hidden';
+
+                const inner = pageEl.firstElementChild;
+                const children = Array.from(inner.children);
+                const pTableWrapper = children.find(el => el.querySelector('table'));
+                const pBottomWrapper = children[children.length - 1];
+
+                if (!plan.isFirst) {
+                    children.forEach(ch => {
+                        if (ch !== pTableWrapper && ch !== pBottomWrapper) {
+                            ch.remove();
+                        }
+                    });
+                    const contHeader = document.createElement('div');
+                    contHeader.className = 'flex justify-between items-center border-b-2 border-gray-800 pb-1 mb-1.5';
+                    contHeader.innerHTML = `
+                        <div class="flex items-center gap-2">
+                            <img src="${escapeHtml(logoSrc)}" alt="Logo" class="w-24 h-auto object-contain">
+                        </div>
+                        <div class="text-center">
+                            <div class="font-black text-gray-900 uppercase text-xs tracking-wider">${escapeHtml(docTitleText)} — N° ${escapeHtml(docNumText)}</div>
+                            <div class="text-[8.5px] font-bold text-gray-600">Date : ${escapeHtml(docDateText)}${clientNameText ? ' | Client : ' + escapeHtml(clientNameText) : ''}</div>
+                        </div>
+                        <div class="text-right font-black text-[9px] text-red-600 uppercase">Suite — Page ${pageNum}/${totalPages}</div>
+                    `;
+                    inner.insertBefore(contHeader, pTableWrapper);
+                }
+
+                const tbody = pTableWrapper.querySelector('#invoiceTableBody');
+                if (tbody) {
+                    tbody.removeAttribute('id');
+                    let rowsHtml = '';
+                    if (plan.reportIn !== null) {
+                        rowsHtml += buildReportCarryRowHtml('Report', plan.reportIn, isBL);
+                    }
+                    rowsHtml += plan.items.map((it, i) => buildStaticPrintRowHtml(it, plan.startIdx + i, isBL)).join('');
+                    if (plan.aReporterOut !== null) {
+                        rowsHtml += buildReportCarryRowHtml('À reporter', plan.aReporterOut, isBL);
+                    }
+                    tbody.innerHTML = rowsHtml;
+                }
+
+                if (!plan.isLast && pBottomWrapper) {
+                    const bKids = Array.from(pBottomWrapper.children);
+                    const officialFooter = bKids[bKids.length - 1];
+                    bKids.forEach(k => {
+                        if (k !== officialFooter) k.remove();
+                    });
+                }
+
+                if (pBottomWrapper && pBottomWrapper.lastElementChild) {
+                    const foot = pBottomWrapper.lastElementChild;
+                    const badge = document.createElement('div');
+                    badge.className = 'page-number-badge text-right font-black text-gray-800';
+                    badge.textContent = `Page ${pageNum} / ${totalPages}`;
+                    foot.appendChild(badge);
+                }
+
+                container.appendChild(pageEl);
+            });
+        }
+
+        function restoreSinglePageEditor() {
+            const container = document.getElementById('invoice-container');
+            const srcPage = document.getElementById('pageA4Root');
+            if (container) {
+                container.querySelectorAll('.generated-print-page').forEach(el => el.remove());
+            }
+            if (srcPage) {
+                srcPage.classList.remove('paginated-source-hidden');
+            }
+        }
+
+        function triggerPrintDocument() {
+            if (document.activeElement && typeof document.activeElement.blur === 'function') {
+                document.activeElement.blur();
+            }
+            generateQR();
+            buildPaginatedPrintView();
+            setTimeout(() => {
+                window.print();
+            }, 60);
+        }
+
+        window.addEventListener('afterprint', () => {
+            restoreSinglePageEditor();
+        });
+
         // ================= تصدير PDF عالي الدقة =================
         async function downloadPDF() {
             if (!window.jspdf || typeof html2canvas !== 'function') {
@@ -5638,14 +6656,16 @@ ${companySettings.city || 'Tébessa - Algérie'}`;
                 proforma: 'Facture_Proforma',
                 avoir: 'Facture_Avoir',
                 bl: 'Bon_de_Livraison',
-                attachement: 'Attachement'
+                attachement: 'Attachement',
+                intervention: 'Fiche_Intervention'
             };
             const fileName = `${labelMap[docType] || 'Document'}_${invNum.replace(/[\/\\:*?"<>|]/g, '-')}.pdf`;
             const container = document.getElementById('invoice-container');
-            const pages = container.querySelectorAll('.page-a4');
 
             window.scrollTo(0, 0);
             applyMobileViewportScale(true);
+            buildPaginatedPrintView();
+            const pages = container.querySelectorAll('.page-a4:not(.paginated-source-hidden)');
 
             try {
                 const pdf = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4', compress: true });
@@ -5800,6 +6820,7 @@ ${companySettings.city || 'Tébessa - Algérie'}`;
                 console.error(err);
                 alert('حدث خطأ أثناء إنشاء ملف PDF!');
             } finally {
+                restoreSinglePageEditor();
                 applyMobileViewportScale(false);
             }
         }
@@ -6012,6 +7033,378 @@ ${companySettings.city || 'Tébessa - Algérie'}`;
                 navigator.serviceWorker.register('./sw.js').catch(() => {});
             }
         });
+
+        // ================= المرحلة 1: واتساب الذكي + تنبيه المخزون المنخفض + S/N =================
+        function updateItemText(id, field, val) {
+            const item = invoiceItems.find(i => i.id === id);
+            if (item) {
+                item[field] = val;
+                saveDraft();
+            }
+        }
+
+        function formatPhoneForWhatsApp(rawPhone, defaultCountryCode = '213') {
+            let digits = (rawPhone || '').replace(/\D/g, '');
+            if (!digits) return '';
+            if (digits.startsWith('00')) digits = digits.slice(2);
+            else if (digits.startsWith('0')) digits = defaultCountryCode + digits.slice(1);
+            return digits;
+        }
+
+        function sendCurrentOrSavedDocViaWhatsApp(savedDoc = null) {
+            const isSaved = Boolean(savedDoc);
+            const title = isSaved ? (savedDoc.docType || 'Document').toUpperCase() : (document.getElementById('invoiceTitle')?.textContent || 'Document');
+            const num = isSaved ? savedDoc.num : (document.getElementById('invoiceNum')?.value || '');
+            const date = isSaved ? savedDoc.date : (document.getElementById('invoiceDate')?.value || '');
+            const clientName = isSaved ? savedDoc.client : (document.getElementById('clientName')?.value || 'Client');
+            const rawPhone = isSaved ? (savedDoc.clientPhone || '') : (document.getElementById('clientPhone')?.value || '');
+            const items = isSaved ? (savedDoc.itemsSnapshot || []) : invoiceItems;
+            const totalTTC = isSaved ? Number(savedDoc.total || 0) : currentTotalTTC;
+            const retenueRate = isSaved ? Number(savedDoc.retenueRate || 0) : (parseFloat(document.getElementById('retenueRateInput')?.value || 0) || 0);
+            const retenueAmount = totalTTC * (retenueRate / 100);
+            const netAPayer = isSaved ? Number(savedDoc.netAPayer || totalTTC) : currentNetAPayer;
+            const cur = isSaved ? (savedDoc.currency || 'DA') : currentCurrency;
+
+            const phone = formatPhoneForWhatsApp(rawPhone);
+            if (!phone) {
+                alert('يرجى إدخال رقم هاتف العميل في خانة Tél أولاً.');
+                document.getElementById('clientPhone')?.focus();
+                return;
+            }
+
+            const linesSummary = items
+                .filter(i => i.name && Number(i.qty) > 0)
+                .map(item => `• ${item.name}${item.sn ? ` [S/N: ${item.sn}]` : ''} (x${item.qty}) : ${(Number(item.qty) * Number(item.price)).toLocaleString('fr-FR')} ${cur}`)
+                .join('\n');
+
+            const retenueLine = retenueRate > 0
+                ? `\n*Retenue de Garantie (${retenueRate}%):* -${retenueAmount.toLocaleString('fr-FR')} ${cur}\n*Net à Payer:* ${netAPayer.toLocaleString('fr-FR')} ${cur}`
+                : `\n*Net à Payer:* ${netAPayer.toLocaleString('fr-FR')} ${cur}`;
+
+            const message = `Bonjour *${clientName}*,\n` +
+                `Voici le résumé de votre document *${title} N° ${num}* du ${date} :\n\n` +
+                `${linesSummary}\n\n` +
+                `*Total TTC :* ${totalTTC.toLocaleString('fr-FR')} ${cur}` +
+                `${retenueLine}\n\nCordialement,\n*${companySettings.name || 'DAFIS SOLUTIONS'}*`;
+
+            window.open(`https://wa.me/${phone}?text=${encodeURIComponent(message)}`, '_blank');
+        }
+
+        function sendSavedDocViaWhatsAppById(id) {
+            const inv = savedInvoices.find(x => x.id === id);
+            if (inv) sendCurrentOrSavedDocViaWhatsApp(inv);
+        }
+
+        function checkLowStockAlerts(threshold = 3) {
+            const banner = document.getElementById('lowStockBanner');
+            if (!banner) return;
+            if (!showLowStockBanner) {
+                banner.classList.add('hidden');
+                banner.style.display = 'none';
+                return;
+            }
+            const lowItems = catalogItems.filter(p => p.stock !== null && p.stock !== undefined && p.stock !== '' && !isNaN(Number(p.stock)) && Number(p.stock) <= threshold);
+            if (!lowItems.length) {
+                banner.classList.add('hidden');
+                banner.style.display = 'none';
+                return;
+            }
+            banner.classList.remove('hidden');
+            banner.style.display = 'flex';
+            banner.innerHTML = `
+                <strong><i class="fas fa-exclamation-triangle text-amber-600 ml-1"></i> تنبيه المخزون (${lowItems.length} منتجات <= ${threshold} قطع):</strong>
+                <div class="low-stock-chips">
+                    ${lowItems.map(p => `
+                        <span onclick="toggleCatalog(true)" class="chip cursor-pointer ${Number(p.stock) <= 0 ? 'chip-danger' : 'chip-warn'}">
+                            ${escapeHtml(p.name)} (${Number(p.stock) <= 0 ? 'نفد: 0' : `متبقي: ${p.stock}`})
+                        </span>
+                    `).join('')}
+                </div>`;
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            setTimeout(() => checkLowStockAlerts(3), 150);
+        });
+
+        // ================= المرحلة 3 (الجزء 1): محرر البطاقات وسلسلة التحويلات ومنع الخصم المزدوج =================
+        let mobileEditorMode = window.innerWidth < 768 ? 'cards' : 'a4';
+        let currentSourceDocId = null;
+
+        function setMobileEditorView(mode) {
+            mobileEditorMode = mode;
+            const isCards = mode === 'cards' && window.innerWidth < 768;
+            document.body.classList.toggle('mobile-cards-mode', isCards);
+
+            const btnCards = document.getElementById('btnViewMobileCards');
+            const btnA4 = document.getElementById('btnViewMobileA4');
+            if (btnCards && btnA4) {
+                if (mode === 'cards') {
+                    btnCards.className = 'flex-1 py-1.5 px-2 rounded-md font-black bg-red-600 text-white shadow-xs flex items-center justify-center gap-1 cursor-pointer';
+                    btnA4.className = 'flex-1 py-1.5 px-2 rounded-md font-bold text-gray-700 flex items-center justify-center gap-1 cursor-pointer';
+                } else {
+                    btnA4.className = 'flex-1 py-1.5 px-2 rounded-md font-black bg-indigo-600 text-white shadow-xs flex items-center justify-center gap-1 cursor-pointer';
+                    btnCards.className = 'flex-1 py-1.5 px-2 rounded-md font-bold text-gray-700 flex items-center justify-center gap-1 cursor-pointer';
+                    applyMobileViewportScale(false);
+                }
+            }
+            if (isCards) renderMobileCardEditor();
+        }
+
+        function adjustMobileItemQty(id, delta) {
+            const item = invoiceItems.find(i => i.id === id);
+            if (!item) return;
+            item.qty = Math.max(0, Number(((Number(item.qty) || 0) + delta).toFixed(2)));
+            renderInvoiceTable();
+            calculateTotals();
+            saveDraft();
+        }
+
+        function renderMobileCardEditor() {
+            const list = document.getElementById('mobileCardsList');
+            if (!list) return;
+
+            const numEl = document.getElementById('mobCardDocNum');
+            const dateEl = document.getElementById('mobCardDocDate');
+            const clientEl = document.getElementById('mobCardClientName');
+            const badgeEl = document.getElementById('mobCardDocTypeBadge');
+            if (numEl && document.activeElement !== numEl) numEl.value = document.getElementById('invoiceNum')?.value || '';
+            if (dateEl && document.activeElement !== dateEl) dateEl.value = document.getElementById('invoiceDate')?.value || '';
+            if (clientEl && document.activeElement !== clientEl) clientEl.value = document.getElementById('clientName')?.value || '';
+            if (badgeEl) badgeEl.textContent = (docType || 'facture').toUpperCase();
+
+            const isBL = isNoPriceDoc();
+            list.innerHTML = '';
+
+            invoiceItems.forEach((item, idx) => {
+                const total = (Number(item.qty) || 0) * (Number(item.price) || 0);
+                const profit = (Number(item.qty) || 0) * ((Number(item.price) || 0) - (Number(item.purchasePrice) || 0));
+                const card = document.createElement('div');
+                card.className = 'mob-item-card bg-white border border-gray-300 rounded-2xl p-3 shadow-sm flex flex-col gap-2.5';
+                card.dataset.itemId = item.id;
+
+                card.innerHTML = `
+                    <div class="flex items-center justify-between border-b border-gray-100 pb-1.5">
+                        <span class="text-[11px] font-black text-gray-500">#${idx + 1}</span>
+                        <div class="flex items-center gap-1">
+                            <button type="button" onclick="openQuickCatalogModal(${item.id})" class="px-2 py-1 rounded-lg bg-blue-50 text-blue-700 font-bold text-[11px] cursor-pointer" title="حفظ في الكتالوج">
+                                <i class="fas fa-database"></i>
+                            </button>
+                            <button type="button" onclick="moveInvoiceItem(${item.id}, -1)" ${idx === 0 ? 'disabled' : ''} class="px-2.5 py-1 rounded-lg bg-gray-100 text-gray-700 disabled:opacity-30 font-black text-xs cursor-pointer">
+                                <i class="fas fa-arrow-up"></i>
+                            </button>
+                            <button type="button" onclick="moveInvoiceItem(${item.id}, 1)" ${idx === invoiceItems.length - 1 ? 'disabled' : ''} class="px-2.5 py-1 rounded-lg bg-gray-100 text-gray-700 disabled:opacity-30 font-black text-xs cursor-pointer">
+                                <i class="fas fa-arrow-down"></i>
+                            </button>
+                            <button type="button" onclick="removeInvoiceItem(${item.id})" class="px-2.5 py-1 rounded-lg bg-red-50 text-red-600 font-black text-xs cursor-pointer">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div dir="ltr">
+                        <label class="block text-[10px] font-bold text-gray-500 mb-0.5">Désignation</label>
+                        <textarea rows="2"
+                            onfocus="showCatalogAutocomplete(${item.id}, this)"
+                            oninput="handleMobileDesignationInput(${item.id}, this)"
+                            placeholder="Nom de l'article..."
+                            class="item-des-input w-full border border-gray-300 rounded-xl px-2.5 py-1.5 font-bold text-gray-900 text-xs leading-snug">${escapeHtml(item.name)}</textarea>
+                    </div>
+
+                    <div class="mob-sn-wrapper" dir="ltr">
+                        <label class="block text-[10px] font-bold text-gray-500 mb-0.5">N° Série (S/N)</label>
+                        <input type="text" value="${escapeHtml(item.sn || '')}"
+                            oninput="syncMobileFieldToTable(${item.id}, 'sn', this.value)"
+                            placeholder="S/N..."
+                            class="w-full border border-gray-300 rounded-xl px-2.5 py-1.5 font-mono font-bold text-gray-700 text-xs">
+                    </div>
+
+                    <div class="grid ${isBL ? 'grid-cols-1' : 'grid-cols-2'} gap-2.5 items-end" dir="ltr">
+                        <div>
+                            <label class="block text-[10px] font-bold text-gray-500 mb-0.5">Quantité (Qté)</label>
+                            <div class="flex items-center border border-gray-300 rounded-xl overflow-hidden bg-gray-50">
+                                <button type="button" onclick="adjustMobileItemQty(${item.id}, -1)" class="w-10 h-9 bg-gray-200 active:bg-gray-300 font-black text-base text-gray-800 cursor-pointer">-</button>
+                                <input type="number" step="any" value="${item.qty}"
+                                    oninput="syncMobileNumericToTable(${item.id}, 'qty', this.value)"
+                                    class="w-full h-9 text-center font-black text-gray-900 text-sm bg-white">
+                                <button type="button" onclick="adjustMobileItemQty(${item.id}, 1)" class="w-10 h-9 bg-emerald-600 active:bg-emerald-700 font-black text-base text-white cursor-pointer">+</button>
+                            </div>
+                        </div>
+
+                        ${isBL ? '' : `
+                        <div>
+                            <label class="block text-[10px] font-bold text-gray-500 mb-0.5">Prix Unitaire HT (${currentCurrency})</label>
+                            <input type="number" step="any" value="${item.price}"
+                                oninput="syncMobileNumericToTable(${item.id}, 'price', this.value)"
+                                class="w-full h-9 border border-gray-300 rounded-xl px-2.5 text-right font-black text-gray-900 text-sm bg-white">
+                        </div>`}
+                    </div>
+
+                    ${isBL ? '' : `
+                    <div class="flex items-center justify-between bg-gray-100 rounded-xl px-3 py-2 border border-gray-200" dir="ltr">
+                        <span class="text-[11px] font-bold text-gray-600">Sous-total HT :</span>
+                        <div class="text-right">
+                            <span class="mob-card-subtotal font-black text-sm text-red-600">${total.toLocaleString('fr-FR')} ${currentCurrency}</span>
+                            ${isAdmin ? `<div class="mob-card-profit text-[10px] font-bold ${profit >= 0 ? 'text-emerald-600' : 'text-red-500'}">Bénéf: ${profit >= 0 ? '+' : ''}${profit.toLocaleString('fr-FR')}</div>` : ''}
+                        </div>
+                    </div>`}
+                `;
+                list.appendChild(card);
+            });
+        }
+
+        function handleMobileDesignationInput(id, textareaEl) {
+            const item = invoiceItems.find(i => i.id === id);
+            if (!item) return;
+            item.name = textareaEl.value;
+            showCatalogAutocomplete(id, textareaEl);
+
+            const cat = getCatalogMatch(item.name);
+            if (cat && !isNoPriceDoc()) {
+                item.price = cat.price;
+                item.purchasePrice = cat.purchasePrice || 0;
+            }
+            renderInvoiceTable();
+            calculateTotals();
+            saveDraft();
+        }
+
+        function syncMobileFieldToTable(id, field, val) {
+            const item = invoiceItems.find(i => i.id === id);
+            if (!item) return;
+            item[field] = val;
+            const row = document.querySelector(`#invoiceTableBody tr[data-id="${id}"]`);
+            if (row) {
+                const inp = row.querySelector(field === 'sn' ? '.item-sn-input' : '.item-des-input');
+                if (inp) inp.value = val;
+            }
+            saveDraft();
+        }
+
+        function syncMobileNumericToTable(id, field, rawVal) {
+            const item = invoiceItems.find(i => i.id === id);
+            if (!item) return;
+            item[field] = parseFloat(rawVal) || 0;
+            const row = document.querySelector(`#invoiceTableBody tr[data-id="${id}"]`);
+            if (row) {
+                const inp = row.querySelector(field === 'qty' ? '.item-qty-input' : '.item-price-input');
+                if (inp) inp.value = item[field];
+                updateRowTotal(row, item);
+                updateRowSyncIndicator(row, item);
+            }
+            const card = document.querySelector(`#mobileCardsList .mob-item-card[data-item-id="${id}"]`);
+            if (card) {
+                const subEl = card.querySelector('.mob-card-subtotal');
+                if (subEl) subEl.textContent = `${(item.qty * item.price).toLocaleString('fr-FR')} ${currentCurrency}`;
+            }
+            calculateTotals();
+            saveDraft();
+        }
+
+        // ================= سلسلة التحويل المتكاملة ومنع الخصم المزدوج للمخزون =================
+        function isSourceStockAlreadyDeducted(sourceId) {
+            if (!sourceId) return false;
+            const src = savedInvoices.find(i => String(i.id) === String(sourceId));
+            if (!src) return false;
+            return Boolean(src.stockDeducted || src.appliedStockDelta === -1);
+        }
+
+        function convertSavedDocument(sourceId, targetType) {
+            const src = savedInvoices.find(i => String(i.id) === String(sourceId));
+            if (!src) return;
+
+            const srcType = src.docType || (src.isProforma ? 'proforma' : 'facture');
+            const allowedMap = {
+                proforma: ['bl', 'facture'],
+                bl: ['facture'],
+                facture: ['avoir']
+            };
+            if (!allowedMap[srcType] || !allowedMap[srcType].includes(targetType)) {
+                alert('مسار التحويل غير مدعوم لهذه الوثيقة.');
+                return;
+            }
+
+            editingDocId = null;
+            currentSourceDocId = src.id;
+            docType = targetType;
+
+            const nextNum = getNextDocNumber(targetType);
+            document.getElementById('invoiceNum').value = nextNum;
+            document.getElementById('invoiceDate').value = new Date().toLocaleDateString('fr-FR');
+            docNumDrafts[targetType] = nextNum;
+
+            document.getElementById('clientName').value = src.client || '';
+            document.getElementById('clientAddress').value = src.clientAddress || '';
+            document.getElementById('clientNif').value = src.clientNif || '';
+            document.getElementById('clientAi').value = src.clientAi || '';
+            document.getElementById('clientRc').value = src.clientRc || '';
+            document.getElementById('clientPhone').value = src.clientPhone || '';
+            document.getElementById('clientEmail').value = src.clientEmail || '';
+            document.getElementById('orderRefNum').value = src.orderRefNum || (srcType === 'bl' ? `BL ${src.num}` : src.num);
+            document.getElementById('orderRefDate').value = src.orderRefDate || src.date || '';
+
+            if (targetType === 'avoir') {
+                document.getElementById('avoirOrigNum').value = src.num || '';
+                document.getElementById('avoirOrigDate').value = src.date || '';
+                document.getElementById('avoirReason').value = 'Retour marchandise / Régularisation';
+            } else {
+                document.getElementById('avoirOrigNum').value = '';
+                document.getElementById('avoirOrigDate').value = '';
+            }
+
+            if (src.currency) {
+                currentCurrency = src.currency;
+                document.getElementById('currencySelect').value = src.currency;
+                document.querySelectorAll('.currency-label').forEach(el => el.textContent = currentCurrency);
+                document.getElementById('thCurrency').textContent = currentCurrency;
+            }
+
+            document.getElementById('toggleTva').checked = typeof src.tvaActive === 'boolean' ? src.tvaActive : true;
+            document.getElementById('tvaInput').value = src.tvaRate !== undefined ? src.tvaRate : 0;
+            document.getElementById('retenueRateInput').value = targetType === 'bl' ? 0 : (src.retenueRate || 0);
+            document.getElementById('priceHelperInput').value = targetType === 'bl' ? 0 : (src.priceHelperVal || 0);
+            document.getElementById('remiseInput').value = 0;
+            paymentHistory = [];
+
+            let restoredFromCatalogCount = 0;
+            invoiceItems = (src.itemsSnapshot || []).map(it => {
+                const clone = { ...it, id: Date.now() + Math.random() };
+                if (srcType === 'bl' && targetType === 'facture') {
+                    const cat = getCatalogMatch(clone.name);
+                    if (cat) {
+                        clone.price = Number(cat.price) || 0;
+                        clone.purchasePrice = Number(cat.purchasePrice) || 0;
+                        restoredFromCatalogCount++;
+                    }
+                } else if (targetType === 'bl') {
+                    clone.price = 0;
+                }
+                return clone;
+            });
+
+            extraCharges = Array.isArray(src.extraCharges) ? src.extraCharges.map(c => ({ ...c })) : [];
+            document.getElementById('invoiceNotes').value = DEFAULT_NOTES[targetType] || DEFAULT_NOTES.facture;
+            wordsManuallyEdited = false;
+            timbreManuallyEdited = false;
+
+            applyDocTypeUI();
+            applyAllSectionToggles();
+            renderInvoiceTable();
+            renderExtraCharges();
+            syncInvoiceData();
+            calculateTotals();
+            generateQR();
+            saveDraft();
+            toggleHistory(false);
+
+            if (srcType === 'bl' && targetType === 'facture') {
+                const stockNote = src.stockDeducted
+                    ? '\nℹ️ المخزون خُصم مسبقاً في وصل التسليم ولن يُخصم مرة ثانية عند الحفظ.'
+                    : '';
+                alert(`✅ تم تحويل وصل التسليم ${src.num} إلى فاتورة (${nextNum}) واسترجاع أسعار ${restoredFromCatalogCount} سلعة من الكتالوج.${stockNote}`);
+            } else {
+                alert(`✅ تم تحويل الوثيقة ${src.num} بنجاح إلى ${targetType.toUpperCase()} (${nextNum}).`);
+            }
+        }
     </script>
 </body>
 </html>
