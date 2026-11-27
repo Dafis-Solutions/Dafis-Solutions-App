@@ -344,7 +344,7 @@
         <div class="flex items-center justify-between gap-2">
             <div class="flex items-center gap-2">
                 <img id="mobileHeaderLogoImg" src="./logo.jpg"
-                     onerror="this.onerror=null;this.src='https://placehold.co/80x80/ffffff/dc2626?text=DAFIS';"
+                     onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%2280%22 height=%2280%22><rect width=%22100%25%22 height=%22100%25%22 fill=%22%23ffffff%22/><text x=%2250%25%22 y=%2254%25%22 dominant-baseline=%22middle%22 text-anchor=%22middle%22 font-family=%22sans-serif%22 font-weight=%22900%22 font-size=%2220%22 fill=%22%23dc2626%22>DAFIS</text></svg>';"
                      alt="DAFIS" onclick="window.scrollTo({top:0,behavior:'smooth'})"
                      class="w-9 h-9 rounded-lg bg-white p-0.5 object-contain shadow-xs cursor-pointer">
                 <div>
@@ -773,7 +773,7 @@
                     <div class="flex justify-between items-center border-b-2 border-gray-800 pb-1 mb-1" id="header-p1">
                         <div class="flex flex-col w-[34%]">
                             <img id="companyLogoImg" src="./logo.jpg" alt="DAFIS Solutions" class="w-36 h-auto object-contain"
-                                 onerror="this.onerror=null;this.src='https://placehold.co/200x60/ffffff/e50000?text=DAFIS+SOLUTIONS';"/>
+                                 onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%22200%22 height=%2260%22><rect width=%22100%25%22 height=%22100%25%22 fill=%22%23ffffff%22/><text x=%2250%25%22 y=%2255%25%22 dominant-baseline=%22middle%22 text-anchor=%22middle%22 font-family=%22sans-serif%22 font-weight=%22900%22 font-size=%2218%22 fill=%22%23dc2626%22>DAFIS SOLUTIONS</text></svg>';"/>
                         </div>
 
                         <div class="flex flex-col items-center justify-center w-[26%]">
@@ -2137,6 +2137,19 @@
                 .replace(/'/g, '&#39;');
         }
 
+        function safeStorageSet(key, value, notifyOnError = false) {
+            try {
+                localStorage.setItem(key, value);
+                return true;
+            } catch (e) {
+                console.warn('localStorage error for key:', key, e);
+                if (notifyOnError) {
+                    alert('⚠️ مساحة التخزين المحلية ممتلئة! يرجى تصدير نسخة احتياطية (Backup JSON) أو استخدام صورة أصغر حجماً.');
+                }
+                return false;
+            }
+        }
+
         document.addEventListener('click', (e) => {
             const wrapper = document.getElementById('displayDropdownWrapper');
             const menu = document.getElementById('displayDropdownMenu');
@@ -2322,8 +2335,9 @@
                 } else if (target === 'stamp') {
                     companySettings.stampBase64 = e.target.result;
                 }
-                localStorage.setItem('dafis_company_settings', JSON.stringify(companySettings));
-                applyCompanySettingsToUI();
+                if (safeStorageSet('dafis_company_settings', JSON.stringify(companySettings), true)) {
+                    applyCompanySettingsToUI();
+                }
             };
             reader.readAsDataURL(file);
             event.target.value = '';
@@ -2543,10 +2557,8 @@
 
         function extractSeqFromNum(numStr) {
             const clean = stripDocPrefix(numStr);
-            const parts = clean.split('/');
-            const last = parts[parts.length - 1];
-            const parsed = parseInt(last, 10);
-            return isNaN(parsed) ? 0 : parsed;
+            const match = clean.match(/(\d+)\s*$/);
+            return match ? parseInt(match[1], 10) : 0;
         }
 
         function getNextDocNumber(type) {
@@ -2898,7 +2910,7 @@
                 USD: { s: 'Dollar Américain', p: 'Dollars Américains', cs: 'Cent', cp: 'Cents' }
             };
             const c = curNames[currency] || curNames.DA;
-            const hasLargeScale = intPart >= 1000000;
+            const hasLargeScale = intPart >= 1000000 && (intPart % 1000000 === 0);
             const connector = hasLargeScale ? ' de ' : ' ';
             let text = integerToFrench(intPart) + connector + (intPart > 1 ? c.p : c.s);
             if (decPart > 0) {
@@ -4385,9 +4397,8 @@ ${companySettings.city || 'Tébessa - Algérie'}`;
                 Math.round(m.profit),
                 m.margin.toFixed(2) + '%'
             ]);
-            const csv = [headers, ...rows].map(r => r.map(x => `"${String(x).replace(/"/g, '""')}"`).join(';')).join('
-');
-            const blob = new Blob(['﻿' + csv], { type: 'text/csv;charset=utf-8;' });
+            const csv = [headers, ...rows].map(r => r.map(x => `"${String(x).replace(/"/g, '""')}"`).join(';')).join('\n');
+            const blob = new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8;' });
             const a = document.createElement('a');
             a.href = URL.createObjectURL(blob);
             a.download = `dafis_profits_mensuels_${yearStr}.csv`;
@@ -4972,8 +4983,8 @@ ${companySettings.city || 'Tébessa - Algérie'}`;
                 profitDisp.className = `font-black text-xs ${currentTotalProfit >= 0 ? 'text-emerald-700' : 'text-red-600'}`;
             }
 
-            if (!wordsManuallyEdited && totalTTC > 0) {
-                document.getElementById('amountInWords').value = numberToFrenchWords(totalTTC, currentCurrency);
+            if (!wordsManuallyEdited) {
+                document.getElementById('amountInWords').value = totalTTC > 0 ? numberToFrenchWords(totalTTC, currentCurrency) : '';
             }
 
             generateQR();
@@ -5100,7 +5111,15 @@ ${companySettings.city || 'Tébessa - Algérie'}`;
                             applyStockDeltaForItems(oldRec.itemsSnapshot, -1);
                         }
                     }
-                    docRecord.status = oldRec.status || initialStatus;
+                    if (oldRec.status === 'cancelled') {
+                        docRecord.status = 'cancelled';
+                    } else if (!isBL && totalVal > 0 && remiseVal >= totalVal) {
+                        docRecord.status = 'paid';
+                    } else if (!isBL && remiseVal > 0 && remiseVal < totalVal) {
+                        docRecord.status = 'partial';
+                    } else {
+                        docRecord.status = oldRec.status || initialStatus;
+                    }
                     savedInvoices[idx] = docRecord;
                 } else {
                     docRecord.status = initialStatus;
@@ -5603,6 +5622,10 @@ ${companySettings.city || 'Tébessa - Algérie'}`;
 
         // ================= تصدير PDF عالي الدقة =================
         async function downloadPDF() {
+            if (!window.jspdf || typeof html2canvas !== 'function') {
+                alert('مكتبة إنشاء PDF غير محمّلة بسبب عدم توفر الاتصال بالإنترنت. يمكنك استخدام زر الطباعة (Print) ثم اختيار حفظ كـ PDF.');
+                return;
+            }
             if (document.activeElement && typeof document.activeElement.blur === 'function') {
                 document.activeElement.blur();
             }
