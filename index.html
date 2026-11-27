@@ -8,9 +8,9 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="DAFIS Solutions">
-    <link rel="manifest" href="./manifest.json">
-    <link rel="icon" type="image/png" href="icons/icon-192.png">
-    <link rel="apple-touch-icon" href="icons/icon-192.png">
+        <link rel="manifest" href="./manifest.json">
+    <link rel="icon" type="image/jpeg" href="./logo.jpg">
+    <link rel="apple-touch-icon" href="./logo.jpg">
     <title id="documentTitle">DAFIS SOLUTIONS - Facture</title>
 
     <script src="https://cdn.tailwindcss.com"></script>
@@ -172,23 +172,29 @@
     <div id="customCatalogDropdown" class="hidden no-print text-xs"></div>
 
     <!-- شريط التطبيق العلوي المدمج للهاتف -->
-    <header id="mobileTopHeader" class="no-print md:hidden w-full bg-gray-900 text-white px-3 py-2 shadow-lg sticky top-0 z-40 flex flex-col gap-2" dir="rtl">
+        <header id="mobileTopHeader" class="no-print md:hidden w-full bg-gray-900 text-white px-3 py-2 shadow-lg sticky top-0 z-40 flex flex-col gap-2" dir="rtl">
         <div class="flex items-center justify-between gap-2">
             <div class="flex items-center gap-2">
-                <img src="icons/icon-192.png" alt="DAFIS" class="w-8 h-8 rounded-lg bg-white p-0.5 object-contain shadow-xs">
+                <img id="mobileHeaderLogoImg" src="./logo.jpg"
+                     onerror="this.onerror=null;this.src='https://placehold.co/80x80/ffffff/dc2626?text=DAFIS';"
+                     alt="DAFIS" onclick="window.scrollTo({top:0,behavior:'smooth'})"
+                     class="w-9 h-9 rounded-lg bg-white p-0.5 object-contain shadow-xs cursor-pointer">
                 <div>
                     <div class="font-black text-xs tracking-wide text-white leading-tight">DAFIS SOLUTIONS</div>
                     <div class="text-[10px] text-gray-300 font-bold" id="mobileActiveDocBadge">Facture</div>
                 </div>
             </div>
-            <div class="flex items-center gap-1.5">
-                <button type="button" onclick="addInvoiceItem()" class="bg-gray-700 hover:bg-gray-600 text-white px-2.5 py-1.5 rounded-lg text-[11px] font-bold flex items-center gap-1 cursor-pointer">
+            <div class="flex items-center gap-1">
+                <button type="button" onclick="addInvoiceItem()" class="bg-gray-700 hover:bg-gray-600 text-white px-2 py-1.5 rounded-lg text-[11px] font-bold flex items-center gap-1 cursor-pointer">
                     <i class="fas fa-plus"></i> سطر
                 </button>
-                <button type="button" onclick="toggleMobileFitMode()" id="btnMobileFitToggle" class="bg-indigo-600 hover:bg-indigo-700 text-white px-2.5 py-1.5 rounded-lg text-[11px] font-bold flex items-center gap-1 cursor-pointer" title="تبديل ملاءمة الشاشة / 100%">
-                    <i class="fas fa-expand-arrows-alt"></i> <span id="lblMobileFit">100%</span>
+                <button type="button" onclick="toggleMobileFitMode()" id="btnMobileFitToggle" class="bg-indigo-600 hover:bg-indigo-700 text-white px-2 py-1.5 rounded-lg text-[11px] font-bold flex items-center gap-1 cursor-pointer" title="تبديل ملاءمة الشاشة / تكبير">
+                    <i class="fas fa-search-plus"></i> <span id="lblMobileFit">تكبير</span>
                 </button>
-                <button type="button" onclick="downloadPDF()" class="bg-red-600 hover:bg-red-700 text-white px-2.5 py-1.5 rounded-lg text-[11px] font-black flex items-center gap-1 shadow cursor-pointer">
+                <button type="button" onclick="zoomToInvoiceBottom()" class="bg-amber-600 hover:bg-amber-700 text-white px-2 py-1.5 rounded-lg text-[11px] font-bold flex items-center gap-1 cursor-pointer" title="تكبير المجاميع أسفل الفاتورة">
+                    <i class="fas fa-arrow-down"></i> الأسفل
+                </button>
+                <button type="button" onclick="downloadPDF()" class="bg-red-600 hover:bg-red-700 text-white px-2 py-1.5 rounded-lg text-[11px] font-black flex items-center gap-1 shadow cursor-pointer">
                     <i class="fas fa-file-pdf"></i> PDF
                 </button>
             </div>
@@ -581,8 +587,9 @@
                     <!-- الهيدر الرسمي -->
                     <div class="flex justify-between items-center border-b-2 border-gray-800 pb-1 mb-1" id="header-p1">
                         <div class="flex flex-col w-[34%]">
-                            <img id="companyLogoImg" src="./logo.jpg" alt="DAFIS Solutions" class="w-36 h-auto object-contain"
-                                 onerror="this.onerror=null;this.src='https://placehold.co/200x60/ffffff/e50000?text=DAFIS+SOLUTIONS';"/>
+                            <<img id="companyLogoImg" src="./logo.jpg" alt="DAFIS Solutions" class="w-36 h-auto object-contain"
+     onerror="this.onerror=null;this.src='https://placehold.co/200x60/ffffff/e50000?text=DAFIS+SOLUTIONS';"/>
+
                         </div>
 
                         <div class="flex flex-col items-center justify-center w-[26%]">
@@ -861,7 +868,34 @@
 
         </div>
     </div>
-
+    <!-- بطاقة قراءة سريعة للمجاميع أسفل الفاتورة على الهاتف -->
+    <div id="mobileReadableTotalsBar" class="no-print md:hidden w-[96%] mt-2 bg-white border border-gray-300 rounded-xl p-3 shadow-sm text-xs" dir="rtl">
+        <div class="flex items-center justify-between border-b border-gray-200 pb-1.5 mb-2">
+            <span class="font-black text-gray-800"><i class="fas fa-calculator text-red-600 ml-1"></i> ملخص المجاميع أسفل الفاتورة</span>
+            <button type="button" onclick="zoomToInvoiceBottom()" class="text-[11px] font-bold text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded-lg border border-indigo-200 cursor-pointer">
+                تكبير وتعديل الأسفل <i class="fas fa-expand-alt mr-0.5"></i>
+            </button>
+        </div>
+        <div class="grid grid-cols-2 gap-2 text-center">
+            <div class="bg-gray-50 p-2 rounded-lg border border-gray-200">
+                <div class="text-[11px] text-gray-500 font-bold">Total HT</div>
+                <div id="mobSummaryHT" class="text-sm font-black text-gray-900" dir="ltr">0 DA</div>
+            </div>
+            <div class="bg-red-50 p-2 rounded-lg border border-red-200">
+                <div class="text-[11px] text-red-700 font-bold">Total TTC</div>
+                <div id="mobSummaryTTC" class="text-sm font-black text-red-600" dir="ltr">0 DA</div>
+            </div>
+            <div class="bg-purple-50 p-2 rounded-lg border border-purple-200">
+                <div class="text-[11px] text-purple-800 font-bold">Versement</div>
+                <div id="mobSummaryVersement" class="text-sm font-black text-purple-900" dir="ltr">0 DA</div>
+            </div>
+            <div class="bg-gray-900 p-2 rounded-lg text-white">
+                <div class="text-[11px] text-gray-300 font-bold">NET À PAYER</div>
+                <div id="mobSummaryNet" class="text-sm font-black text-red-400" dir="ltr">0 DA</div>
+            </div>
+        </div>
+    </div>
+    
     <!-- ================= نافذة التقارير المالية والتحليلية (المرحلة 3) ================= -->
     <div id="reportsModal" class="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm hidden no-print flex items-center justify-center p-4">
         <div class="bg-white rounded-2xl shadow-2xl w-full max-w-6xl overflow-hidden flex flex-col max-h-[92vh] modal-enter" dir="rtl">
@@ -1165,50 +1199,50 @@
         </div>
     </div>
 
-    <!-- ================= نافذة ديون الشركة والشركاء ================= -->
-    <div id="debtsModal" class="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm hidden no-print flex items-center justify-center p-4">
-        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-5xl overflow-hidden flex flex-col max-h-[90vh] modal-enter" dir="rtl">
-            <div class="bg-rose-800 text-white px-6 py-4 flex justify-between items-center">
-                <h2 class="text-lg font-bold flex items-center gap-2"><i class="fas fa-hand-holding-usd"></i> الديون التي على الشركة ومن أصحابها / الشركاء</h2>
+      <!-- ================= نافذة ديون الشركة والشركاء ================= -->
+    <div id="debtsModal" class="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm hidden no-print flex items-center justify-center p-2 sm:p-4">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-5xl overflow-hidden flex flex-col max-h-[92vh] modal-enter" dir="rtl">
+            <div class="bg-rose-800 text-white px-4 sm:px-6 py-3 sm:py-4 flex justify-between items-center shrink-0">
+                <h2 class="text-sm sm:text-lg font-bold flex items-center gap-2"><i class="fas fa-hand-holding-usd"></i> الديون التي على الشركة ومن أصحابها / الشركاء</h2>
                 <button onclick="toggleDebtsModal(false)" class="text-gray-200 hover:text-white text-2xl cursor-pointer"><i class="fas fa-times"></i></button>
             </div>
-            <div class="p-5 overflow-y-auto flex-1 bg-gray-100 flex flex-col gap-4 text-xs">
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
-                    <div class="bg-white p-3 rounded-xl shadow border border-gray-200 text-center">
-                        <div class="text-gray-500 font-bold mb-1">إجمالي الديون المستحقة</div>
-                        <div id="debtsTotalRemaining" class="text-xl font-black text-rose-700">0 DA</div>
+            <div class="p-3 sm:p-5 overflow-y-auto flex-1 bg-gray-100 flex flex-col gap-3 text-xs">
+                <div class="grid grid-cols-3 gap-1.5 sm:gap-3 shrink-0">
+                    <div class="bg-white p-2 sm:p-3 rounded-xl shadow border border-gray-200 text-center">
+                        <div class="text-[10px] sm:text-xs text-gray-500 font-bold mb-0.5">إجمالي الديون</div>
+                        <div id="debtsTotalRemaining" class="text-xs sm:text-xl font-black text-rose-700" dir="ltr">0 DA</div>
                     </div>
-                    <div class="bg-white p-3 rounded-xl shadow border border-gray-200 text-center">
-                        <div class="text-gray-500 font-bold mb-1">ديون على الشركة (موردون/التزامات)</div>
-                        <div id="debtsCompanySum" class="text-xl font-black text-gray-900">0 DA</div>
+                    <div class="bg-white p-2 sm:p-3 rounded-xl shadow border border-gray-200 text-center">
+                        <div class="text-[10px] sm:text-xs text-gray-500 font-bold mb-0.5">ديون على الشركة</div>
+                        <div id="debtsCompanySum" class="text-xs sm:text-xl font-black text-gray-900" dir="ltr">0 DA</div>
                     </div>
-                    <div class="bg-white p-3 rounded-xl shadow border border-gray-200 text-center">
-                        <div class="text-gray-500 font-bold mb-1">مستحقات / ديون الشركاء وأصحابها</div>
-                        <div id="debtsPartnersSum" class="text-xl font-black text-amber-700">0 DA</div>
+                    <div class="bg-white p-2 sm:p-3 rounded-xl shadow border border-gray-200 text-center">
+                        <div class="text-[10px] sm:text-xs text-gray-500 font-bold mb-0.5">ديون الشركاء</div>
+                        <div id="debtsPartnersSum" class="text-xs sm:text-xl font-black text-amber-700" dir="ltr">0 DA</div>
                     </div>
                 </div>
 
-                <div class="bg-white p-4 rounded-xl shadow border border-gray-200">
-                    <h3 class="font-black text-gray-800 mb-3 text-sm">إضافة سجل دين / التزام جديد:</h3>
-                    <div class="grid grid-cols-1 md:grid-cols-5 gap-2">
-                        <select id="debtCategory" class="border-2 border-gray-300 rounded-lg px-2.5 py-2 font-bold outline-none focus:border-rose-600">
+                <div class="bg-white p-3 sm:p-4 rounded-xl shadow border border-gray-200 shrink-0">
+                    <h3 class="font-black text-gray-800 mb-2 text-xs sm:text-sm">إضافة سجل دين / التزام جديد:</h3>
+                    <div class="grid grid-cols-2 md:grid-cols-5 gap-2">
+                        <select id="debtCategory" class="border-2 border-gray-300 rounded-lg px-2 py-1.5 font-bold outline-none focus:border-rose-600">
                             <option value="company">دين على الشركة</option>
                             <option value="partner">من أصحابها / الشركاء</option>
                         </select>
-                        <input type="text" id="debtPartyName" placeholder="اسم الجهة أو الشريك / صاحب الشركة *" class="border-2 border-gray-300 rounded-lg px-3 py-2 font-bold outline-none focus:border-rose-600">
-                        <input type="number" id="debtTotalAmount" placeholder="المبلغ الإجمالي *" class="border-2 border-gray-300 rounded-lg px-3 py-2 font-black outline-none focus:border-rose-600 text-left" dir="ltr">
-                        <input type="number" id="debtPaidAmount" placeholder="المسدد حتى الآن" class="border-2 border-gray-300 rounded-lg px-3 py-2 font-bold outline-none focus:border-rose-600 text-left" dir="ltr">
-                        <input type="text" id="debtNote" placeholder="البيان / تاريخ الاستحقاق" class="border-2 border-gray-300 rounded-lg px-3 py-2 font-bold outline-none focus:border-rose-600">
+                        <input type="text" id="debtPartyName" placeholder="اسم الجهة أو الشريك *" class="border-2 border-gray-300 rounded-lg px-2.5 py-1.5 font-bold outline-none focus:border-rose-600">
+                        <input type="number" id="debtTotalAmount" placeholder="المبلغ الإجمالي *" class="border-2 border-gray-300 rounded-lg px-2.5 py-1.5 font-black outline-none focus:border-rose-600 text-left" dir="ltr">
+                        <input type="number" id="debtPaidAmount" placeholder="المسدد حتى الآن" class="border-2 border-gray-300 rounded-lg px-2.5 py-1.5 font-bold outline-none focus:border-rose-600 text-left" dir="ltr">
+                        <input type="text" id="debtNote" placeholder="البيان / تاريخ الاستحقاق" class="col-span-2 md:col-span-1 border-2 border-gray-300 rounded-lg px-2.5 py-1.5 font-bold outline-none focus:border-rose-600">
                     </div>
-                    <div class="mt-2.5 flex justify-end">
-                        <button type="button" onclick="addCompanyDebt()" class="bg-rose-700 hover:bg-rose-800 text-white px-5 py-2 rounded-lg font-bold cursor-pointer">
+                    <div class="mt-2 flex justify-end">
+                        <button type="button" onclick="addCompanyDebt()" class="bg-rose-700 hover:bg-rose-800 text-white px-4 py-1.5 rounded-lg font-bold cursor-pointer">
                             <i class="fas fa-plus ml-1"></i> حفظ الدين
                         </button>
                     </div>
                 </div>
 
-                <div class="bg-white rounded-xl shadow overflow-x-auto border border-gray-200">
-                    <table class="w-full text-right text-xs min-w-[760px]">
+                <div class="bg-white rounded-xl shadow overflow-x-auto border border-gray-200 shrink-0">
+                    <table class="w-full text-right text-xs sm:text-sm min-w-[580px]">
                         <thead class="bg-gray-800 text-white">
                             <tr>
                                 <th class="py-2.5 px-3">التصنيف</th>
@@ -1221,6 +1255,141 @@
                             </tr>
                         </thead>
                         <tbody id="debtsTableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= نافذة حساب رواتب الموظفين بالأجر اليومي ومرات الحضور ================= -->
+    <div id="payrollModal" class="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm hidden no-print flex items-center justify-center p-2 sm:p-4">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-5xl overflow-hidden flex flex-col max-h-[92vh] modal-enter" dir="rtl">
+            <div class="bg-amber-800 text-white px-4 sm:px-6 py-3 sm:py-4 flex justify-between items-center shrink-0">
+                <h2 class="text-sm sm:text-lg font-bold flex items-center gap-2"><i class="fas fa-user-clock"></i> حساب رواتب الموظفين بالأجر اليومي ومرات الحضور</h2>
+                <button onclick="togglePayrollModal(false)" class="text-gray-200 hover:text-white text-2xl cursor-pointer"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="p-3 sm:p-5 overflow-y-auto flex-1 bg-gray-100 flex flex-col gap-3 text-xs">
+                <div class="grid grid-cols-3 gap-1.5 sm:gap-3 shrink-0">
+                    <div class="bg-white p-2 sm:p-3 rounded-xl shadow border border-gray-200 text-center">
+                        <div class="text-[10px] sm:text-xs text-gray-500 font-bold mb-0.5">أيام الحضور</div>
+                        <div id="payrollTotalDays" class="text-xs sm:text-xl font-black text-amber-800">0 يوم</div>
+                    </div>
+                    <div class="bg-white p-2 sm:p-3 rounded-xl shadow border border-gray-200 text-center">
+                        <div class="text-[10px] sm:text-xs text-gray-500 font-bold mb-0.5">إجمالي الرواتب</div>
+                        <div id="payrollTotalWages" class="text-xs sm:text-xl font-black text-gray-900" dir="ltr">0 DA</div>
+                    </div>
+                    <div class="bg-white p-2 sm:p-3 rounded-xl shadow border border-gray-200 text-center">
+                        <div class="text-[10px] sm:text-xs text-gray-500 font-bold mb-0.5">صافي المستحق</div>
+                        <div id="payrollNetDue" class="text-xs sm:text-xl font-black text-emerald-700" dir="ltr">0 DA</div>
+                    </div>
+                </div>
+
+                <div class="bg-white p-3 sm:p-4 rounded-xl shadow border border-gray-200 shrink-0">
+                    <h3 class="font-black text-gray-800 mb-2 text-xs sm:text-sm">إضافة موظف / عامل جديد:</h3>
+                    <div class="grid grid-cols-2 md:grid-cols-5 gap-2">
+                        <input type="text" id="empName" placeholder="اسم الموظف / العامل *" class="border-2 border-gray-300 rounded-lg px-2.5 py-1.5 font-bold outline-none focus:border-amber-600">
+                        <input type="text" id="empRole" placeholder="المهمة / المنصب" class="border-2 border-gray-300 rounded-lg px-2.5 py-1.5 font-bold outline-none focus:border-amber-600">
+                        <input type="number" id="empDailyRate" placeholder="الأجر اليومي (DA) *" class="border-2 border-gray-300 rounded-lg px-2.5 py-1.5 font-black outline-none focus:border-amber-600 text-left" dir="ltr">
+                        <input type="number" step="0.5" id="empDays" value="0" placeholder="مرات/أيام الحضور" class="border-2 border-gray-300 rounded-lg px-2.5 py-1.5 font-black outline-none focus:border-amber-600 text-left" dir="ltr">
+                        <input type="number" id="empAdvance" value="0" placeholder="تسبيقات / مدفوع" class="col-span-2 md:col-span-1 border-2 border-gray-300 rounded-lg px-2.5 py-1.5 font-bold outline-none focus:border-amber-600 text-left" dir="ltr">
+                    </div>
+                    <div class="mt-2 flex justify-end">
+                        <button type="button" onclick="addEmployeeRecord()" class="bg-amber-700 hover:bg-amber-800 text-white px-4 py-1.5 rounded-lg font-bold cursor-pointer">
+                            <i class="fas fa-user-plus ml-1"></i> إضافة الموظف
+                        </button>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-xl shadow overflow-x-auto border border-gray-200 shrink-0">
+                    <table class="w-full text-right text-xs sm:text-sm min-w-[600px]">
+                        <thead class="bg-gray-800 text-white">
+                            <tr>
+                                <th class="py-2.5 px-3">الاسم والمهمة</th>
+                                <th class="py-2.5 px-3 text-center">الأجر اليومي</th>
+                                <th class="py-2.5 px-3 text-center">مرات الحضور (أيام)</th>
+                                <th class="py-2.5 px-3 text-left">إجمالي الراتب</th>
+                                <th class="py-2.5 px-3 text-center">التسبيقات</th>
+                                <th class="py-2.5 px-3 text-left">الصافي المستحق</th>
+                                <th class="py-2.5 px-3 text-center">إجراءات</th>
+                            </tr>
+                        </thead>
+                        <tbody id="payrollTableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= نافذة المدينين للشركة والمبالغ ================= -->
+    <div id="debtorsModal" class="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm hidden no-print flex items-center justify-center p-2 sm:p-4">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-5xl overflow-hidden flex flex-col max-h-[92vh] modal-enter" dir="rtl">
+            <div class="bg-cyan-900 text-white px-4 sm:px-6 py-3 sm:py-4 flex justify-between items-center shrink-0">
+                <h2 class="text-sm sm:text-lg font-bold flex items-center gap-2"><i class="fas fa-file-invoice-dollar"></i> المدينون للشركة والمبالغ المستحقة</h2>
+                <button onclick="toggleDebtorsModal(false)" class="text-gray-200 hover:text-white text-2xl cursor-pointer"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="p-3 sm:p-5 overflow-y-auto flex-1 bg-gray-100 flex flex-col gap-3 text-xs">
+                <div class="grid grid-cols-3 gap-1.5 sm:gap-3 shrink-0">
+                    <div class="bg-white p-2 sm:p-3 rounded-xl shadow border border-gray-200 text-center">
+                        <div class="text-[10px] sm:text-xs text-gray-500 font-bold mb-0.5">إجمالي لدى المدينين</div>
+                        <div id="debtorsTotalRemaining" class="text-xs sm:text-xl font-black text-cyan-900" dir="ltr">0 DA</div>
+                    </div>
+                    <div class="bg-white p-2 sm:p-3 rounded-xl shadow border border-gray-200 text-center">
+                        <div class="text-[10px] sm:text-xs text-gray-500 font-bold mb-0.5">فواتير غير مسددة</div>
+                        <div id="debtorsFromInvoices" class="text-xs sm:text-xl font-black text-blue-700" dir="ltr">0 DA</div>
+                    </div>
+                    <div class="bg-white p-2 sm:p-3 rounded-xl shadow border border-gray-200 text-center">
+                        <div class="text-[10px] sm:text-xs text-gray-500 font-bold mb-0.5">ذمم إضافية مسجلة</div>
+                        <div id="debtorsManualSum" class="text-xs sm:text-xl font-black text-emerald-700" dir="ltr">0 DA</div>
+                    </div>
+                </div>
+
+                <div class="bg-white p-3 sm:p-4 rounded-xl shadow border border-gray-200 shrink-0">
+                    <h3 class="font-black text-gray-800 mb-2 text-xs sm:text-sm">إضافة مدين جديد للشركة:</h3>
+                    <div class="grid grid-cols-2 md:grid-cols-5 gap-2">
+                        <input type="text" id="debtorName" placeholder="اسم المدين / المؤسسة *" class="border-2 border-gray-300 rounded-lg px-2.5 py-1.5 font-bold outline-none focus:border-cyan-700">
+                        <input type="number" id="debtorTotal" placeholder="المبلغ المستحق للشركة *" class="border-2 border-gray-300 rounded-lg px-2.5 py-1.5 font-black outline-none focus:border-cyan-700 text-left" dir="ltr">
+                        <input type="number" id="debtorPaid" value="0" placeholder="المحصل حتى الآن" class="border-2 border-gray-300 rounded-lg px-2.5 py-1.5 font-bold outline-none focus:border-cyan-700 text-left" dir="ltr">
+                        <input type="text" id="debtorPhone" placeholder="رقم الهاتف" class="border-2 border-gray-300 rounded-lg px-2.5 py-1.5 font-bold outline-none focus:border-cyan-700">
+                        <input type="text" id="debtorNote" placeholder="ملاحظة / مرجع" class="col-span-2 md:col-span-1 border-2 border-gray-300 rounded-lg px-2.5 py-1.5 font-bold outline-none focus:border-cyan-700">
+                    </div>
+                    <div class="mt-2 flex justify-end">
+                        <button type="button" onclick="addCompanyDebtor()" class="bg-cyan-800 hover:bg-cyan-900 text-white px-4 py-1.5 rounded-lg font-bold cursor-pointer">
+                            <i class="fas fa-plus ml-1"></i> إضافة مدين
+                        </button>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-xl shadow overflow-x-auto border border-gray-200 shrink-0">
+                    <h4 class="font-black text-gray-800 px-3 pt-2.5 pb-1 text-xs sm:text-sm">الذمم والمديونيات المسجلة يدوياً:</h4>
+                    <table class="w-full text-right text-xs sm:text-sm min-w-[560px]">
+                        <thead class="bg-gray-800 text-white">
+                            <tr>
+                                <th class="py-2 px-3">المدين</th>
+                                <th class="py-2 px-3">الهاتف / الملاحظة</th>
+                                <th class="py-2 px-3 text-left">الإجمالي</th>
+                                <th class="py-2 px-3 text-left">المحصل</th>
+                                <th class="py-2 px-3 text-left">المتبقي للشركة</th>
+                                <th class="py-2 px-3 text-center">إجراءات</th>
+                            </tr>
+                        </thead>
+                        <tbody id="debtorsManualTableBody"></tbody>
+                    </table>
+                </div>
+
+                <div class="bg-white rounded-xl shadow overflow-x-auto border border-gray-200 shrink-0">
+                    <h4 class="font-black text-gray-800 px-3 pt-2.5 pb-1 text-xs sm:text-sm">أرصدة العملاء المفتوحة من سجل الفواتير:</h4>
+                    <table class="w-full text-right text-xs sm:text-sm min-w-[560px]">
+                        <thead class="bg-slate-700 text-white">
+                            <tr>
+                                <th class="py-2 px-3">العميل</th>
+                                <th class="py-2 px-3 text-center">عدد الفواتير</th>
+                                <th class="py-2 px-3 text-left">إجمالي الفواتير</th>
+                                <th class="py-2 px-3 text-left">المدفوع</th>
+                                <th class="py-2 px-3 text-left">المتبقي للشركة</th>
+                                <th class="py-2 px-3 text-center">كشف الحساب</th>
+                            </tr>
+                        </thead>
+                        <tbody id="debtorsInvoicesTableBody"></tbody>
                     </table>
                 </div>
             </div>
@@ -1870,12 +2039,11 @@
             document.getElementById('companySigCaption').textContent = companySettings.name || 'DAFIS SOLUTIONS';
 
             const logoImg = document.getElementById('companyLogoImg');
-            if (companySettings.logoBase64) {
-                logoImg.src = companySettings.logoBase64;
-            } else {
-                logoImg.src = 'logo.jpg';
-            }
-
+const resolvedLogo = companySettings.logoBase64 ? companySettings.logoBase64 : './logo.jpg';
+if (logoImg) logoImg.src = resolvedLogo;
+const mobLogoImg = document.getElementById('mobileHeaderLogoImg');
+if (mobLogoImg) mobLogoImg.src = resolvedLogo;
+            
             const stampImg = document.getElementById('companyStampImg');
             if (companySettings.stampBase64) {
                 stampImg.src = companySettings.stampBase64;
@@ -4121,11 +4289,14 @@ ${companySettings.city || 'Tébessa - Algérie'}`;
         }
 
         // ================= الحسابات =================
-        function calculateTotals() {
+             function calculateTotals() {
+            const mobBar = document.getElementById('mobileReadableTotalsBar');
+
             if (isNoPriceDoc()) {
                 currentTotalTTC = 0;
                 currentNetAPayer = 0;
                 currentTotalProfit = 0;
+                if (mobBar) mobBar.classList.add('hidden');
                 requestAnimationFrame(checkPageOverflow);
                 return;
             }
@@ -4186,6 +4357,16 @@ ${companySettings.city || 'Tébessa - Algérie'}`;
                 lblNet.innerText = 'NET À PAYER';
             }
             document.getElementById('valNetAPayer').innerText = `${netAPayer.toLocaleString('fr-FR')} ${currentCurrency}`;
+
+            if (mobBar) mobBar.classList.remove('hidden');
+            const mHt = document.getElementById('mobSummaryHT');
+            const mTtc = document.getElementById('mobSummaryTTC');
+            const mVer = document.getElementById('mobSummaryVersement');
+            const mNet = document.getElementById('mobSummaryNet');
+            if (mHt) mHt.innerText = `${subTotal.toLocaleString('fr-FR')} ${currentCurrency}`;
+            if (mTtc) mTtc.innerText = `${totalTTC.toLocaleString('fr-FR')} ${currentCurrency}`;
+            if (mVer) mVer.innerText = `${remiseVal.toLocaleString('fr-FR')} ${currentCurrency}`;
+            if (mNet) mNet.innerText = `${netAPayer.toLocaleString('fr-FR')} ${currentCurrency}`;
 
             const profitDisp = document.getElementById('invoiceProfitDisplay');
             if (profitDisp && isAdmin) {
@@ -4997,13 +5178,23 @@ ${companySettings.city || 'Tébessa - Algérie'}`;
             scrollBox.style.justifyContent = 'flex-start';
         }
 
-        function toggleMobileFitMode() {
-            mobileFitEnabled = !mobileFitEnabled;
-            const lbl = document.getElementById('lblMobileFit');
-            if (lbl) lbl.textContent = mobileFitEnabled ? '100%' : 'ملاءمة';
-            applyMobileViewportScale(false);
-        }
+    function toggleMobileFitMode() {
+    mobileFitEnabled = !mobileFitEnabled;
+    const lbl = document.getElementById('lblMobileFit');
+    if (lbl) lbl.textContent = mobileFitEnabled ? 'تكبير' : 'ملاءمة';
+    applyMobileViewportScale(false);
+}
 
+function zoomToInvoiceBottom() {
+    mobileFitEnabled = false;
+    const lbl = document.getElementById('lblMobileFit');
+    if (lbl) lbl.textContent = 'ملاءمة';
+    applyMobileViewportScale(false);
+    const totalsEl = document.getElementById('totalsBoxContainer') || document.getElementById('bottomLeftSections');
+    if (totalsEl) {
+        totalsEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+}
         function toggleDesktopToolbarOnMobile() {
             const tb = document.getElementById('desktopMainToolbar');
             const lbl = document.getElementById('lblToggleMobileTools');
