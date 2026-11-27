@@ -3386,7 +3386,8 @@
                 proforma: 'Facture Proforma',
                 avoir: "Facture d'Avoir",
                 bl: 'Bon de Livraison',
-                attachement: 'Attachement'
+                attachement: 'Attachement',
+                intervention: "Fiche d'Intervention"
             };
             const docLabel = labelMap[docType] || 'Facture';
             const totalStr = `${currentTotalTTC.toLocaleString('fr-FR')} ${currentCurrency}`;
@@ -4624,9 +4625,8 @@ ${companySettings.city || 'Tébessa - Algérie'}`;
                 Number(e.amount) || 0,
                 e.note || ''
             ]);
-            const csv = [headers, ...rows].map(r => r.map(x => `"${String(x).replace(/"/g, '""')}"`).join(';')).join('
-');
-            const blob = new Blob(['﻿' + csv], { type: 'text/csv;charset=utf-8;' });
+            const csv = [headers, ...rows].map(r => r.map(x => `"${String(x).replace(/"/g, '""')}"`).join(';')).join('\n');
+            const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
             const a = document.createElement('a');
             a.href = URL.createObjectURL(blob);
             a.download = `dafis_depenses_${new Date().toISOString().split('T')[0]}.csv`;
@@ -5059,9 +5059,8 @@ ${companySettings.city || 'Tébessa - Algérie'}`;
                 Math.round(m.profit),
                 m.margin.toFixed(2) + '%'
             ]);
-            const csv = [headers, ...rows].map(r => r.map(x => `"${String(x).replace(/"/g, '""')}"`).join(';')).join('
-');
-            const blob = new Blob(['﻿' + csv], { type: 'text/csv;charset=utf-8;' });
+            const csv = [headers, ...rows].map(r => r.map(x => `"${String(x).replace(/"/g, '""')}"`).join(';')).join('\n');
+            const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
             const a = document.createElement('a');
             a.href = URL.createObjectURL(blob);
             a.download = `dafis_profits_reels_mensuels_${yearStr}.csv`;
@@ -5082,8 +5081,7 @@ ${companySettings.city || 'Tébessa - Algérie'}`;
                 ['Net Payroll Due', document.getElementById('repSumPayroll').textContent]
             ].map(r => r.map(x => `"${String(x).replace(/"/g, '""')}"`).join(';'));
 
-            const blob = new Blob(['﻿' + lines.join('
-')], { type: 'text/csv;charset=utf-8;' });
+            const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
             const a = document.createElement('a');
             a.href = URL.createObjectURL(blob);
             a.download = `dafis_report_${monthVal}_${new Date().toISOString().split('T')[0]}.csv`;
@@ -5886,7 +5884,8 @@ ${companySettings.city || 'Tébessa - Algérie'}`;
             proforma: { text: 'PROFORMA', cls: 'bg-amber-100 text-amber-800' },
             avoir: { text: 'AVOIR', cls: 'bg-purple-100 text-purple-800' },
             bl: { text: 'BON DE LIVRAISON', cls: 'bg-emerald-100 text-emerald-800' },
-            attachement: { text: 'ATTACHEMENT', cls: 'bg-cyan-100 text-cyan-800' }
+            attachement: { text: 'ATTACHEMENT', cls: 'bg-cyan-100 text-cyan-800' },
+            intervention: { text: 'INTERVENTION', cls: 'bg-sky-100 text-sky-800' }
         };
 
         function parseFrenchDateToComparable(dStr) {
