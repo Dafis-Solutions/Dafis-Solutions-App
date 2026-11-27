@@ -36,6 +36,7 @@
             html, body { background: white !important; margin: 0 !important; padding: 0 !important; width: 210mm !important; height: auto !important; }
             .no-print { display: none !important; }
             .wrapper-scroll { overflow: visible !important; padding: 0 !important; width: 100% !important; display: block !important; }
+            #invoice-scale-box { width: 210mm !important; height: auto !important; margin: 0 !important; overflow: visible !important; }
             .invoice-wrapper { width: 210mm !important; max-width: 210mm !important; box-shadow: none !important; margin: 0 !important; border: none !important; }
             #invoice-container { box-shadow: none !important; margin: 0 !important; width: 210mm !important; }
 
@@ -54,7 +55,8 @@
             .watermark-bg { opacity: 0.05 !important; }
         }
 
-        .invoice-wrapper { width: 794px; min-width: 794px; background: white; margin: 0 auto; box-shadow: 0 15px 35px rgba(0,0,0,0.15); box-sizing: border-box; flex-shrink: 0; }
+        #invoice-scale-box { position: relative; margin: 0 auto; flex-shrink: 0; transition: width 0.15s ease, height 0.15s ease; }
+        .invoice-wrapper { width: 794px; min-width: 794px; background: white; margin: 0; box-shadow: 0 15px 35px rgba(0,0,0,0.15); box-sizing: border-box; flex-shrink: 0; }
         .page-a4 { width: 794px; height: 1123px; padding: var(--page-padding); box-sizing: border-box; display: flex; flex-direction: column; background-color: white; position: relative; transition: padding 0.2s ease; overflow: hidden; }
 
         #invoiceTableBody tr { height: var(--row-height); }
@@ -124,7 +126,7 @@
         /* ================= تحسينات تطبيق الهاتف (Mobile App UX) ================= */
         body {
             padding-top: max(0.5rem, env(safe-area-inset-top));
-            padding-bottom: calc(4.75rem + env(safe-area-inset-bottom));
+            padding-bottom: calc(7rem + env(safe-area-inset-bottom));
             -webkit-tap-highlight-color: transparent;
         }
         button, select, input, textarea {
@@ -135,7 +137,7 @@
         }
         @media (min-width: 768px) {
             body {
-                padding-bottom: 1rem;
+                padding-bottom: 1.5rem;
             }
         }
         @media print {
@@ -573,8 +575,9 @@
     </div>
 
     <!-- حاوية الفاتورة A4 -->
-    <div class="wrapper-scroll print-container flex justify-center">
-        <div class="invoice-wrapper" id="invoice-container">
+    <div class="wrapper-scroll print-container flex justify-center" id="invoiceScrollWrapper">
+        <div id="invoice-scale-box">
+            <div class="invoice-wrapper" id="invoice-container">
 
             <div class="page-a4" id="pageA4Root">
                 <div class="absolute inset-0 opacity-[0.02] pointer-events-none flex items-center justify-center z-0">
@@ -865,11 +868,12 @@
                 </div>
             </div>
 
+            </div>
         </div>
     </div>
 
     <!-- بطاقة قراءة سريعة للمجاميع أسفل الفاتورة على الهاتف -->
-    <div id="mobileReadableTotalsBar" class="no-print md:hidden w-[96%] mt-2 bg-white border border-gray-300 rounded-xl p-3 shadow-sm text-xs" dir="rtl">
+    <div id="mobileReadableTotalsBar" class="no-print md:hidden w-[96%] mt-2 mb-4 bg-white border border-gray-300 rounded-xl p-3 shadow-sm text-xs" dir="rtl">
         <div class="flex items-center justify-between border-b border-gray-200 pb-1.5 mb-2">
             <span class="font-black text-gray-800"><i class="fas fa-calculator text-red-600 ml-1"></i> ملخص المجاميع أسفل الفاتورة</span>
             <button type="button" onclick="zoomToInvoiceBottom()" class="text-[11px] font-bold text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded-lg border border-indigo-200 cursor-pointer">
@@ -4884,8 +4888,19 @@ ${companySettings.city || 'Tébessa - Algérie'}`;
                                 el.style.display = 'none';
                             });
 
+                            const clonedScaleBox = clonedDoc.getElementById('invoice-scale-box');
+                            if (clonedScaleBox) {
+                                clonedScaleBox.style.width = '794px';
+                                clonedScaleBox.style.height = 'auto';
+                                clonedScaleBox.style.margin = '0';
+                                clonedScaleBox.style.overflow = 'visible';
+                            }
                             const clonedWrapper = clonedDoc.getElementById('invoice-container');
-                            if (clonedWrapper) clonedWrapper.style.boxShadow = 'none';
+                            if (clonedWrapper) {
+                                clonedWrapper.style.boxShadow = 'none';
+                                clonedWrapper.style.transform = 'none';
+                                clonedWrapper.style.marginBottom = '0';
+                            }
 
                             clonedDoc.querySelectorAll('.page-a4').forEach(pg => {
                                 pg.style.overflow = 'visible';
@@ -5018,29 +5033,43 @@ ${companySettings.city || 'Tébessa - Algérie'}`;
 
         function applyMobileViewportScale(forceReset = false) {
             const wrapper = document.getElementById('invoice-container');
-            const scrollBox = wrapper ? wrapper.parentElement : null;
-            if (!wrapper || !scrollBox) return;
+            const scaleBox = document.getElementById('invoice-scale-box');
+            const scrollBox = document.getElementById('invoiceScrollWrapper') || (scaleBox ? scaleBox.parentElement : null);
+            if (!wrapper || !scaleBox || !scrollBox) return;
 
             const vw = window.innerWidth;
             if (forceReset || vw >= 820 || !mobileFitEnabled) {
                 wrapper.style.transform = '';
                 wrapper.style.transformOrigin = '';
                 wrapper.style.marginBottom = '';
+                scaleBox.style.width = '794px';
+                scaleBox.style.height = 'auto';
+                scaleBox.style.margin = vw >= 820 ? '0 auto' : '0';
                 scrollBox.style.overflowX = 'auto';
                 scrollBox.style.justifyContent = vw >= 820 ? 'center' : 'flex-start';
                 return;
             }
 
-            const availW = Math.max(280, vw - 16);
+            const cs = window.getComputedStyle(scrollBox);
+            const padX = (parseFloat(cs.paddingLeft) || 0) + (parseFloat(cs.paddingRight) || 0);
+            const containerW = scrollBox.clientWidth || vw;
+            const availW = Math.max(260, containerW - padX);
             const scale = Math.min(1, availW / 794);
             const fullH = wrapper.offsetHeight || 1123;
-            const scaledH = fullH * scale;
+            const scaledW = Math.round(794 * scale);
+            const scaledH = Math.round(fullH * scale);
+
+            scaleBox.style.width = `${scaledW}px`;
+            scaleBox.style.height = `${scaledH}px`;
+            scaleBox.style.margin = '0 auto';
 
             wrapper.style.transformOrigin = 'top left';
             wrapper.style.transform = `scale(${scale.toFixed(4)})`;
-            wrapper.style.marginBottom = `${Math.round(scaledH - fullH)}px`;
+            wrapper.style.marginBottom = '0px';
+
             scrollBox.style.overflowX = 'hidden';
-            scrollBox.style.justifyContent = 'flex-start';
+            scrollBox.style.justifyContent = 'center';
+            scrollBox.scrollLeft = 0;
         }
 
         function toggleMobileFitMode() {
@@ -5048,6 +5077,19 @@ ${companySettings.city || 'Tébessa - Algérie'}`;
             const lbl = document.getElementById('lblMobileFit');
             if (lbl) lbl.textContent = mobileFitEnabled ? 'تكبير' : 'ملاءمة';
             applyMobileViewportScale(false);
+
+            if (!mobileFitEnabled && window.innerWidth < 820) {
+                const scrollBox = document.getElementById('invoiceScrollWrapper');
+                if (scrollBox) {
+                    requestAnimationFrame(() => {
+                        const maxScrollX = Math.max(0, scrollBox.scrollWidth - scrollBox.clientWidth);
+                        scrollBox.scrollTo({
+                            left: Math.round(maxScrollX * 0.5),
+                            behavior: 'smooth'
+                        });
+                    });
+                }
+            }
         }
 
         function zoomToInvoiceBottom() {
@@ -5055,10 +5097,21 @@ ${companySettings.city || 'Tébessa - Algérie'}`;
             const lbl = document.getElementById('lblMobileFit');
             if (lbl) lbl.textContent = 'ملاءمة';
             applyMobileViewportScale(false);
+
+            const scrollBox = document.getElementById('invoiceScrollWrapper');
             const totalsEl = document.getElementById('totalsBoxContainer') || document.getElementById('bottomLeftSections');
-            if (totalsEl) {
-                totalsEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
-            }
+
+            requestAnimationFrame(() => {
+                if (scrollBox) {
+                    scrollBox.scrollTo({
+                        left: scrollBox.scrollWidth,
+                        behavior: 'smooth'
+                    });
+                }
+                if (totalsEl) {
+                    totalsEl.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'end' });
+                }
+            });
         }
 
         function toggleDesktopToolbarOnMobile() {
@@ -5172,6 +5225,10 @@ ${companySettings.city || 'Tébessa - Algérie'}`;
         window.addEventListener('resize', () => applyMobileViewportScale(false));
         window.addEventListener('load', () => {
             applyMobileViewportScale(false);
+            const invContainerEl = document.getElementById('invoice-container');
+            if (invContainerEl && 'ResizeObserver' in window) {
+                new ResizeObserver(() => applyMobileViewportScale(false)).observe(invContainerEl);
+            }
             if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.protocol === 'http:')) {
                 navigator.serviceWorker.register('./sw.js').catch(() => {});
             }
